@@ -17714,7 +17714,7 @@ GameObject:
   m_Component:
   - component: {fileID: 376311441}
   m_Layer: 0
-  m_Name: Right Hand Grip
+  m_Name: Left Hand Grip
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17728,14 +17728,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 376311440}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.70710678, y: 0.70710678, z: 0, w: 0}
-  m_LocalPosition: {x: 0.000057, y: 0.000812, z: 0.000002}
+  m_LocalRotation: {x: 0.70710678, y: -0.70710678, z: 0, w: 0}
+  m_LocalPosition: {x: -0.000057, y: 0.000812, z: 0.000002}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1014428926}
   m_Father: {fileID: 1891881811}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: -90}
 --- !u!1001 &376311442
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39363,7 +39363,7 @@ PrefabInstance:
     - {fileID: 5200030637257659968, guid: 8f7c1573045d796419a08c0867677616, type: 3}
     - {fileID: 9119259220617699050, guid: 8f7c1573045d796419a08c0867677616, type: 3}
     m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 1293287796803243558, guid: 8f7c1573045d796419a08c0867677616, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 6026263592592338984, guid: 8f7c1573045d796419a08c0867677616, type: 3}
       insertIndex: -1
       addedObject: {fileID: 376311441}
     m_AddedComponents:
@@ -84718,7 +84718,7 @@ MeshFilter:
   m_Mesh: {fileID: 4300000, guid: a1f6f1b62326fa74095468ef9801c2cf, type: 2}
 --- !u!4 &1891881811 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 1293287796803243558, guid: 8f7c1573045d796419a08c0867677616, type: 3}
+  m_CorrespondingSourceObject: {fileID: 6026263592592338984, guid: 8f7c1573045d796419a08c0867677616, type: 3}
   m_PrefabInstance: {fileID: 896898688}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1893025167

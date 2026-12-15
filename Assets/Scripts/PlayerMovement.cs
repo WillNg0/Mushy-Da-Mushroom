@@ -9,8 +9,27 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement")]
     public float walkSpeed = 5f;
     public float runSpeed = 8f;
+    [SerializeField] private float crouchSpeed = 2f;
     public float gravity = -9.8f;
     public float jumpHeight = 0.67f;
+
+    [Header("Dodge Roll")]
+    [SerializeField] private float rollSpeed = 8f;
+    [SerializeField] private float rollDuration = 0.64f;
+    [SerializeField] private Animator rollAnimator;
+    [SerializeField]
+    private AnimationCurve rollSpeedCurve =
+    new AnimationCurve(
+        new Keyframe(0f, 1.4f),
+        new Keyframe(0.3f, 1.25f),
+        new Keyframe(0.7f, 0.85f),
+        new Keyframe(0.9f, 0.45f),
+        new Keyframe(1f, 0f)
+    );
+
+    private Vector3 lockedRollDirection;
+    private float rollTimeRemaining;
+    public bool IsRolling { get; private set; }
 
     [Header("Movement Smoothing")]
     [SerializeField] private float acceleration = 12f;
@@ -33,16 +52,18 @@ public class PlayerMovement : MonoBehaviour
     private bool landingFromAbove;
     private bool isRunning;
     private bool isMoving;
+    private bool crouchHeld;
 
     private readonly Dictionary<Object, float> speedModifiers =
         new Dictionary<Object, float>();
 
     // Exposed for Animator
     public bool IsGrounded => isGrounded;
-    public bool IsRunning => isRunning;
+    public bool IsRunning => isRunning && !IsCrouching && !IsRolling;
     public bool IsMoving => isMoving;
     public bool IsJumping { get; private set; }
     public bool WasLaunched { get; private set; }
+    public bool IsCrouching => crouchHeld && isGrounded && !IsRolling;
 
     public float VerticalSpeed => playerVelocity.y;
 
@@ -68,6 +89,9 @@ public class PlayerMovement : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
 
+        if (rollAnimator == null)
+            rollAnimator = GetComponentInChildren<Animator>(true);
+
         if (cameraTransform == null && Camera.main != null)
         {
             cameraTransform = Camera.main.transform;
@@ -84,81 +108,141 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    public void TryRoll(Vector2 input)
+    {
+        if (controller == null || !controller.enabled || IsRolling || !controller.isGrounded)
+            return;
+
+        if (input.sqrMagnitude <= 0.01f)
+            return;
+
+        Vector3 direction = GetCameraRelativeDirection(input);
+        if (direction.sqrMagnitude <= 0.01f)
+            return;
+
+        lockedRollDirection = direction.normalized;
+        rollTimeRemaining = Mathf.Max(0.05f, rollDuration);
+        currentMoveDirection = Vector3.zero; 
+        isMoving = false;
+        IsRolling = true;
+
+        if (characterVisual != null)
+            characterVisual.rotation = Quaternion.LookRotation(lockedRollDirection);
+
+        if (rollAnimator != null)
+            rollAnimator.SetBool("isRolling", true);
+    }
+
+    private Vector3 GetCameraRelativeDirection(Vector2 input)
+    {
+        Vector3 direction;
+        if (cameraTransform != null)
+        {
+            Vector3 forward = cameraTransform.forward;
+            Vector3 right = cameraTransform.right;
+            forward.y = 0f;
+            right.y = 0f;
+            forward.Normalize();
+            right.Normalize();
+            direction = forward * input.y + right * input.x;
+        }
+        else
+        {
+            direction = new Vector3(input.x, 0f, input.y);
+        }
+
+        if (direction.sqrMagnitude > 1f)
+            direction.Normalize();
+
+        return direction;
+    }
+
+    private void EndRoll()
+    {
+        IsRolling = false;
+        rollTimeRemaining = 0f;
+        lockedRollDirection = Vector3.zero;
+        if (rollAnimator != null)
+            rollAnimator.SetBool("isRolling", false);
+    }
+
     public void ProcessMove(Vector2 input)
     {
         if (controller == null || !controller.enabled)
             return;
 
         landingFromAbove =
-            !controller.isGrounded && playerVelocity.y <= 0;
+            !controller.isGrounded && playerVelocity.y <= 0f;
 
-        isMoving = input.sqrMagnitude > 0.01f;
-
-        Vector3 moveDirection = Vector3.zero;
-
-        if (cameraTransform != null)
+        if (IsRolling)
         {
-            // Camera-relative movement
-            Vector3 forward = cameraTransform.forward;
-            Vector3 right = cameraTransform.right;
+            isMoving = false;
 
-            // Ignore camera's vertical angle
-            forward.y = 0f;
-            right.y = 0f;
+            // Calculate progress through roll (0 = start, 1 = end).
+            float rollProgress = 1f -
+                (rollTimeRemaining / Mathf.Max(0.05f, rollDuration));
 
-            forward.Normalize();
-            right.Normalize();
+            rollProgress = Mathf.Clamp01(rollProgress);
 
-            moveDirection =
-                forward * input.y +
-                right * input.x;
+            // Get speed multiplier from animation curve.
+            float speedMultiplier =
+                Mathf.Max(0f, rollSpeedCurve.Evaluate(rollProgress));
+
+            // Apply varying roll speed.
+            float currentRollSpeed = rollSpeed * speedMultiplier;
+
+            float step = Mathf.Min(Time.deltaTime, rollTimeRemaining);
+
+            controller.Move(
+                lockedRollDirection *
+                currentRollSpeed *
+                CurrentSpeedMultiplier *
+                step
+            );
+
+            rollTimeRemaining -= Time.deltaTime;
+
+            if (rollTimeRemaining <= 0f)
+                EndRoll();
         }
         else
         {
-            // Fallback
-            moveDirection.x = input.x;
-            moveDirection.z = input.y;
-        }
+            isMoving = input.sqrMagnitude > 0.01f;
+            Vector3 moveDirection = GetCameraRelativeDirection(input);
 
-        if (moveDirection.sqrMagnitude > 1f)
-            moveDirection.Normalize();
+            // Preserve existing smooth turning, using the visual model only.
+            if (moveDirection.sqrMagnitude > 0.01f && characterVisual != null)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+                characterVisual.rotation = Quaternion.RotateTowards(
+                    characterVisual.rotation,
+                    targetRotation,
+                    rotationSpeed * Time.deltaTime
+                );
+            }
 
-        // Rotate Mushy toward movement direction
-        if (moveDirection.sqrMagnitude > 0.01f)
-        {
-            Quaternion targetRotation =
-                Quaternion.LookRotation(moveDirection);
+            float currentSpeed =
+                IsCrouching ? crouchSpeed :
+                IsRunning ? runSpeed :
+                walkSpeed;
 
-            characterVisual.rotation = Quaternion.RotateTowards(
-                characterVisual.rotation,
-                targetRotation,
-                rotationSpeed * Time.deltaTime
+            currentMoveDirection = Vector3.Lerp(
+                currentMoveDirection,
+                moveDirection,
+                acceleration * Time.deltaTime
+            );
+
+            controller.Move(
+                currentMoveDirection * currentSpeed *
+                CurrentSpeedMultiplier * Time.deltaTime
             );
         }
 
-        float currentSpeed =
-            isRunning ? runSpeed : walkSpeed;
-
-        currentMoveDirection = Vector3.Lerp(
-            currentMoveDirection,
-            moveDirection,
-            acceleration * Time.deltaTime
-        );
-
-        controller.Move(
-            currentMoveDirection *
-            currentSpeed *
-            CurrentSpeedMultiplier *
-            Time.deltaTime
-        );
-
-        // Gravity
+        // Gravity always continues, including while rolling and after launches.
         playerVelocity.y += gravity * Time.deltaTime;
 
-        if (isGrounded && playerVelocity.y < 0)
-        {
+        if (isGrounded && playerVelocity.y < 0f)
             playerVelocity.y = GroundedVerticalSpeed;
-        }
 
         controller.Move(playerVelocity * Time.deltaTime);
     }
@@ -166,6 +250,11 @@ public class PlayerMovement : MonoBehaviour
     public void SetRunning(bool running)
     {
         isRunning = running;
+    }
+
+    public void SetCrouching(bool crouching)
+    {
+        crouchHeld = crouching;
     }
 
     public void Jump()

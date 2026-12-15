@@ -40,6 +40,8 @@ public sealed class GameOverScreen : MonoBehaviour
         if (paused || leaving)
             return;
 
+        // Release any manual pause before taking ownership of the game clock.
+        FindAnyObjectByType<PauseMenu>()?.ReleaseForGameOver();
         previousTimeScale = Time.timeScale;
         paused = true;
         Time.timeScale = 0f;

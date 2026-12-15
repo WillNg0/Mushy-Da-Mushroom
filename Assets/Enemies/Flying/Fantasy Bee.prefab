@@ -683,6 +683,7 @@ GameObject:
   - component: {fileID: 255263180728087363}
   - component: {fileID: 552798904048876419}
   - component: {fileID: 8094254343175808658}
+  - component: {fileID: 7049834362018659273}
   m_Layer: 0
   m_Name: Fantasy Bee
   m_TagString: Untagged
@@ -942,3 +943,17 @@ Transform:
   - {fileID: 8770161294021455106}
   m_Father: {fileID: 3469830253125977528}
   m_LocalEulerAnglesHint: {x: 3.8714478, y: -10.377632, z: 17.859438}
+--- !u!114 &7049834362018659273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6819274826598353939}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e724687728e47b2bc751898c04003f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  bodyCollider: {fileID: 7773127065095233567}
+  heightOffset: 0.35

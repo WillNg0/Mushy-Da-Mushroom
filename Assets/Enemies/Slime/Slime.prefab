@@ -1094,6 +1094,7 @@ GameObject:
   - component: {fileID: 7749088795429109418}
   - component: {fileID: 4156410991126180764}
   - component: {fileID: 7165499890257636677}
+  - component: {fileID: 7049834362018659273}
   m_Layer: 0
   m_Name: Slime
   m_TagString: Untagged
@@ -2093,3 +2094,17 @@ Transform:
   - {fileID: 5391440098468214383}
   m_Father: {fileID: 2629352485849036328}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7049834362018659273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4950903851700887949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e724687728e47b2bc751898c04003f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  bodyCollider: {fileID: 4068729042076269515}
+  heightOffset: 0.25

@@ -524,6 +524,7 @@ GameObject:
   - component: {fileID: 2241644117062210344}
   - component: {fileID: 5498977400751000880}
   - component: {fileID: 7433792395768623634}
+  - component: {fileID: 7049834362018659273}
   m_Layer: 0
   m_Name: Spiked Mushroom
   m_TagString: Untagged
@@ -782,3 +783,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2872099454546874702}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7049834362018659273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7136878755101144083}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e724687728e47b2bc751898c04003f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  bodyCollider: {fileID: 7811430276112588730}
+  heightOffset: 0.30

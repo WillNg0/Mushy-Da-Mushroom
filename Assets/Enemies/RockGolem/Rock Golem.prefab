@@ -725,6 +725,7 @@ GameObject:
   - component: {fileID: 1335603799058851946}
   - component: {fileID: 4675892197508690426}
   - component: {fileID: 6517193386184972294}
+  - component: {fileID: 7049834362018659273}
   m_Layer: 0
   m_Name: Rock Golem
   m_TagString: Untagged
@@ -1095,3 +1096,17 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &7049834362018659273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5305894738277236151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e724687728e47b2bc751898c04003f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  bodyCollider: {fileID: 5410813289559281880}
+  heightOffset: 0.30

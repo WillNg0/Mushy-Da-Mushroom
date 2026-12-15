@@ -1059,6 +1059,7 @@ GameObject:
   - component: {fileID: 3688750059344369458}
   - component: {fileID: 7589792234168895270}
   - component: {fileID: 3438607245927326800}
+  - component: {fileID: 7049834362018659273}
   m_Layer: 0
   m_Name: Dragonfly
   m_TagString: Untagged
@@ -1528,3 +1529,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 9100904407830657019}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7049834362018659273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6890669543578560844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e724687728e47b2bc751898c04003f3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHealthBar
+  bodyCollider: {fileID: 1996161900694078326}
+  heightOffset: 0.35

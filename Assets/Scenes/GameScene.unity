@@ -39354,13 +39354,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: Mushy
       objectReference: {fileID: 0}
+    - target: {fileID: 2400172085592488442, guid: 8f7c1573045d796419a08c0867677616, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: 8f7c1573045d796419a08c0867677616, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: aa0f048847887aa438efeb77d5438bf4, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects:
-    - {fileID: 5200030637257659968, guid: 8f7c1573045d796419a08c0867677616, type: 3}
     - {fileID: 9119259220617699050, guid: 8f7c1573045d796419a08c0867677616, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 6026263592592338984, guid: 8f7c1573045d796419a08c0867677616, type: 3}
@@ -40443,6 +40446,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b15188f25409c2f4e8e0244bf4e6da29, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAnimationController
+--- !u!4 &924282230 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1293287796803243558, guid: 8f7c1573045d796419a08c0867677616, type: 3}
+  m_PrefabInstance: {fileID: 896898688}
+  m_PrefabAsset: {fileID: 0}
+--- !u!20 &924282231 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 2400172085592488442, guid: 8f7c1573045d796419a08c0867677616, type: 3}
+  m_PrefabInstance: {fileID: 896898688}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &925100726
 GameObject:
   m_ObjectHideFlags: 0
@@ -83399,6 +83412,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1919129092}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1919129093}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1919129094}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1919129095}
   m_SourcePrefab: {fileID: 100100000, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
 --- !u!4 &1857636843 stripped
 Transform:
@@ -86239,12 +86261,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerLook
   cam: {fileID: 121462536}
+  shootingCamera: {fileID: 924282231}
   distance: 4
   height: 0
+  normalShoulderOffset: {x: 0.65, y: 0}
   sensitivity: 0.15
   minPitch: -20
   maxPitch: 60
   followSpeed: 15
+  shootingShoulderOffset: {x: 0.7, y: 0.25}
+  shootingDistance: 3.4
+  shootingOffsetSmoothTime: 0.18
+  shootingFieldOfView: 55
 --- !u!114 &1919129084
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86292,6 +86320,57 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
+--- !u!114 &1919129093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f7d5e4cb7114736ac6d8c5174a60861, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SlingshotBandDraw
+  characterVisual: {fileID: 924282228}
+  rightHand: {fileID: 924282230}
+  slingshot: {fileID: 1014428926}
+  drawTime: 0.45
+  normalDrawTime: 0.3
+  releaseTime: 0.22
+  pullDistance: 0.22
+--- !u!114 &1919129094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93deb7edbb564e15a842bd3755a2086f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MushyHeldAimPose
+  characterVisual: {fileID: 924282228}
+  poseStrength: 0.75
+  blendTime: 0.2
+--- !u!114 &1919129095
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bc2cb795175474ab3b56355d005cfe0, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SlingshotFire
+  shootingCamera: {fileID: 924282231}
+  seedPrefab: {fileID: 11400000, guid: d4c8ed8504474227901236402b8e1b95, type: 3}
+  shotCooldown: 0.35
+  seedSpeed: 20
+  aimRange: 45
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0
@@ -96582,6 +96661,83 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7801212328064516484, guid: b0e8d0eb68e9b1d4cbc290e4d10d9ddf, type: 3}
   m_PrefabInstance: {fileID: 8351775642518184481}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &213000010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 213000011}
+  - component: {fileID: 213000012}
+  - component: {fileID: 213000013}
+  m_Layer: 5
+  m_Name: Aim HUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &213000011
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213000010}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!223 &213000012
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213000010}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 1
+  m_ReceivesEvents: 0
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 20
+  m_TargetDisplay: 0
+--- !u!114 &213000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0791864865648c99f155441f8f89ce5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::AimCrosshair
+  size: 24
+  color: {r: 1, g: 1, b: 1, a: 1}
+  outlineColor: {r: 0.04, g: 0.04, b: 0.04, a: 0.95}
+  opacity: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -96598,3 +96754,4 @@ SceneRoots:
   - {fileID: 1724578107}
   - {fileID: 906114096}
   - {fileID: 1898315163}
+  - {fileID: 213000011}

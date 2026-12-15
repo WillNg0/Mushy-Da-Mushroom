@@ -8,6 +8,9 @@ public class InputManager : MonoBehaviour
 
     private PlayerMovement move;
     private PlayerLook look;
+    private SlingshotBandDraw bandDraw;
+    private MushyHeldAimPose aimPose;
+    private SlingshotFire slingshotFire;
 
     private void Awake()
     {
@@ -16,6 +19,9 @@ public class InputManager : MonoBehaviour
 
         move = GetComponent<PlayerMovement>();
         look = GetComponent<PlayerLook>();
+        bandDraw = GetComponent<SlingshotBandDraw>();
+        aimPose = GetComponent<MushyHeldAimPose>();
+        slingshotFire = GetComponent<SlingshotFire>();
 
         // Jump
         onFoot.Jump.performed += ctx => move.Jump();
@@ -34,6 +40,23 @@ public class InputManager : MonoBehaviour
         move.ProcessMove(
             onFoot.Movement.ReadValue<Vector2>()
         );
+        bool holdingDraw = onFoot.BandDraw.IsPressed();
+        if (aimPose != null)
+        {
+            aimPose.SetHeld(holdingDraw);
+        }
+        if (bandDraw != null)
+        {
+            bandDraw.SetHeld(holdingDraw);
+        }
+        if (look != null)
+        {
+            look.SetShootingView(holdingDraw);
+        }
+        if (slingshotFire != null)
+        {
+            slingshotFire.UpdateShotInput(holdingDraw, onFoot.Fire.WasPressedThisFrame());
+        }
     }
 
     private void LateUpdate()
@@ -51,5 +74,21 @@ public class InputManager : MonoBehaviour
     private void OnDisable()
     {
         onFoot.Disable();
+        if (aimPose != null)
+        {
+            aimPose.SetHeld(false);
+        }
+        if (bandDraw != null)
+        {
+            bandDraw.SetHeld(false);
+        }
+        if (look != null)
+        {
+            look.SetShootingView(false);
+        }
+        if (slingshotFire != null)
+        {
+            slingshotFire.CancelShot();
+        }
     }
 }

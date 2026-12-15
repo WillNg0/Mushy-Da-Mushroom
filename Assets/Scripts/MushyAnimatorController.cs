@@ -19,18 +19,21 @@ public class PlayerAnimationController : MonoBehaviour
         bool moving = movement.IsMoving;
         bool running = movement.IsRunning;
         bool jumping = movement.IsJumping;
+        bool crouching = movement.IsCrouching;
 
         animator.SetBool("isJumping", jumping);
 
         animator.SetBool(
             "isWalking",
-            moving && !running && !jumping
+            moving && !running && !jumping && !crouching
         );
 
         animator.SetBool(
             "isRunning",
             moving && running && !jumping
         );
+
+        animator.SetBool("isCrouching", movement.IsCrouching);
 
         // Restart jump animation every time a bounce launches Mushy
         if (movement.WasLaunched)

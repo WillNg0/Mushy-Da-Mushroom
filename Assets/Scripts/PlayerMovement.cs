@@ -22,8 +22,8 @@ public class PlayerMovement : MonoBehaviour
     public bool IsAiming => isAiming;
 
     [Header("Dodge Roll")]
-    [SerializeField] private float rollSpeed = 8f;
-    [SerializeField] private float rollDuration = 0.64f;
+    [SerializeField] private float rollSpeed = 6.5f;
+    [SerializeField] private float rollDuration = 0.8f;
     [SerializeField] private Animator rollAnimator;
     [SerializeField]
     private AnimationCurve rollSpeedCurve =

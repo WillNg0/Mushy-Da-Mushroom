@@ -9,8 +9,8 @@ public class PlayerLook : MonoBehaviour
 
     public Camera ActiveCamera => cam;
 
-    [SerializeField] private float distance = 5f;
-    [SerializeField] private float height = 1.5f;
+    [SerializeField] private float distance = 4f;
+    [SerializeField] private float height = 0f;
     [SerializeField, Tooltip("Horizontal and vertical offset relative to the normal camera. Positive X moves right.")]
     private Vector2 normalShoulderOffset = new Vector2(0.65f, 0f);
 
@@ -24,7 +24,7 @@ public class PlayerLook : MonoBehaviour
 
     [Header("Embedded Aim View")]
     [SerializeField, Tooltip("Horizontal and vertical offset relative to the aim camera. Positive X moves right.")]
-    private Vector2 shootingShoulderOffset = new Vector2(0.85f, 0.25f);
+    private Vector2 shootingShoulderOffset = new Vector2(0.85f, -0.1f);
     [SerializeField, Min(0.1f)] private float shootingDistance = 1.8f;
     [SerializeField, Min(0.01f)] private float shootingOffsetSmoothTime = 0.18f;
     [SerializeField, Range(1f, 179f)] private float shootingFieldOfView = 40f;

@@ -53,10 +53,10 @@ public sealed class SlingshotBandDraw : MonoBehaviour
     [SerializeField] private Transform leftArm;
 
     [SerializeField, Range(0f, 45f)]
-    private float leftArmLowerAngle = 15f;
+    private float leftArmLowerAngle = 30f;
 
     [SerializeField, Range(-30f, 30f)]
-    private float leftArmSideAngle = 0f;
+    private float leftArmSideAngle = -20f;
 
     private Quaternion animatedLeftArm;
     private bool leftArmPoseApplied;

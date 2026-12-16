@@ -20,6 +20,9 @@ public class PlayerAnimationController : MonoBehaviour
         bool running = movement.IsRunning;
         bool jumping = movement.IsJumping;
         bool crouching = movement.IsCrouching;
+        bool aiming = movement.IsAiming;
+
+        animator.SetBool("isShooting", aiming);
 
         animator.SetBool("isJumping", jumping);
 

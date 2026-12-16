@@ -13,9 +13,17 @@ public class PlayerMovement : MonoBehaviour
     public float gravity = -9.8f;
     public float jumpHeight = 0.67f;
 
+    [Header("ADS Movement")]
+    [SerializeField, Min(0.1f)]
+    private float aimMoveSpeed = 3f;
+
+    private bool isAiming;
+
+    public bool IsAiming => isAiming;
+
     [Header("Dodge Roll")]
-    [SerializeField] private float rollSpeed = 8f;
-    [SerializeField] private float rollDuration = 0.64f;
+    [SerializeField] private float rollSpeed = 6.5f;
+    [SerializeField] private float rollDuration = 0.8f;
     [SerializeField] private Animator rollAnimator;
     [SerializeField]
     private AnimationCurve rollSpeedCurve =
@@ -60,7 +68,7 @@ public class PlayerMovement : MonoBehaviour
 
     // Exposed for Animator
     public bool IsGrounded => isGrounded;
-    public bool IsRunning => isRunning && !IsCrouching && !IsRolling;
+    public bool IsRunning => isRunning && !IsCrouching && !IsRolling && !isAiming;
     public bool IsMoving => isMoving;
     public bool IsJumping { get; private set; }
     public bool WasLaunched { get; private set; }
@@ -215,26 +223,46 @@ public class PlayerMovement : MonoBehaviour
             isMoving = input.sqrMagnitude > 0.01f;
             Vector3 moveDirection = GetCameraRelativeDirection(input);
 
+            // Consume stamina while sprinting.
             if (isMoving && IsRunning && stamina != null)
             {
                 stamina.SpendSprint(Time.deltaTime);
+
                 if (stamina.Current <= 0f)
                     isRunning = false;
             }
 
-            // Preserve existing smooth turning, using the visual model only.
-            if (moveDirection.sqrMagnitude > 0.01f && characterVisual != null)
+            // Preserve ADS rotation and normal movement rotation.
+            if (characterVisual != null)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
-                characterVisual.rotation = Quaternion.RotateTowards(
-                    characterVisual.rotation,
-                    targetRotation,
-                    rotationSpeed * Time.deltaTime
-                );
+                Vector3 facingDirection = moveDirection;
+
+                // During ADS, face the camera's aiming direction
+                // instead of the movement direction.
+                if (isAiming && cameraTransform != null)
+                {
+                    facingDirection = cameraTransform.forward;
+                    facingDirection.y = 0f;
+                    facingDirection.Normalize();
+                }
+
+                if (facingDirection.sqrMagnitude > 0.01f)
+                {
+                    Quaternion targetRotation =
+                        Quaternion.LookRotation(facingDirection);
+
+                    characterVisual.rotation =
+                        Quaternion.RotateTowards(
+                            characterVisual.rotation,
+                            targetRotation,
+                            rotationSpeed * Time.deltaTime
+                        );
+                }
             }
 
             float currentSpeed =
                 IsCrouching ? crouchSpeed :
+                isAiming ? aimMoveSpeed :
                 IsRunning ? runSpeed :
                 walkSpeed;
 
@@ -267,6 +295,11 @@ public class PlayerMovement : MonoBehaviour
     public void SetCrouching(bool crouching)
     {
         crouchHeld = crouching;
+    }
+
+    public void SetAiming(bool aiming)
+    {
+        isAiming = aiming;
     }
 
     public void Jump()

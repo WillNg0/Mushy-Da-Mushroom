@@ -1,67 +1,116 @@
 using UnityEngine;
 
-// Resolve the shot after the aim camera and the animated band have updated.
 [DefaultExecutionOrder(110)]
 [RequireComponent(typeof(SlingshotBandDraw))]
 public sealed class SlingshotFire : MonoBehaviour
 {
-    private enum ShotMode { None, Normal, Aimed }
-
+    [Header("References")]
     [SerializeField] private Camera shootingCamera;
     [SerializeField] private SeedProjectile seedPrefab;
-    [SerializeField, Min(0.01f)] private float shotCooldown = 0.35f;
-    [SerializeField, Min(0.1f)] private float seedSpeed = 20f;
-    [SerializeField, Min(1f)] private float aimRange = 45f;
+
+    [Header("Shooting Settings")]
+    [SerializeField, Min(0.01f)]
+    private float shotCooldown = 0.35f;
+
+    [SerializeField, Min(1f)]
+    private float aimRange = 45f;
+
+    [Header("Charge Settings")]
+    [SerializeField, Min(0.1f)]
+    private float minLaunchSpeed = 5f;
+
+    [SerializeField, Min(0.1f)]
+    private float maxLaunchSpeed = 30f;
+
+    [SerializeField, Min(0.1f)]
+    private float maxChargeTime = 1.5f;
 
     private SlingshotBandDraw band;
-    private Camera normalCamera;
-    private ShotMode queuedShot;
+
+    private PlayerLook playerLook;
+
+    private bool isCharging;
+    private bool shotQueued;
+
+    private float chargeTime;
+    private float queuedLaunchSpeed;
     private float nextShotTime;
+
+    public bool IsCharging => isCharging;
+
+    public float ChargePercent =>
+        Mathf.Clamp01(chargeTime / maxChargeTime);
+
+    public bool IsShotQueued => shotQueued;
 
     private void Awake()
     {
         band = GetComponent<SlingshotBandDraw>();
-        normalCamera = GetComponent<PlayerLook>()?.cam;
+        playerLook = GetComponent<PlayerLook>();
     }
 
-    public void UpdateShotInput(bool aiming, bool pressed)
+    public void UpdateShotInput(
+        bool aiming,
+        bool firePressed,
+        bool fireHeld,
+        bool fireReleased)
     {
-        if (!isActiveAndEnabled)
+        // Shooting is only allowed while aiming.
+        if (!isActiveAndEnabled || !aiming)
         {
             CancelShot();
             return;
         }
-        if (!aiming && queuedShot == ShotMode.Aimed)
-        {
-            CancelShot();
-        }
-        if (pressed && queuedShot == ShotMode.None && Time.time >= nextShotTime
-            && (aiming || band.TryStartNormalDraw()))
-        {
-            queuedShot = aiming ? ShotMode.Aimed : ShotMode.Normal;
-        }
-    }
 
-    public void CancelShot()
-    {
-        if (queuedShot == ShotMode.Normal)
+        // Begin charging when LMB is pressed.
+        if (firePressed &&
+            !isCharging &&
+            !shotQueued &&
+            Time.time >= nextShotTime)
         {
-            band.CancelNormalDraw();
+            isCharging = true;
+            chargeTime = 0f;
         }
-        queuedShot = ShotMode.None;
+
+        // Accumulate charge while LMB is held.
+        if (isCharging && fireHeld && !firePressed)
+        {
+            chargeTime = Mathf.Min(
+                chargeTime + Time.deltaTime,
+                maxChargeTime
+            );
+        }
+
+        // Release LMB to fire.
+        if (isCharging && fireReleased)
+        {
+            queuedLaunchSpeed = Mathf.Lerp(
+                minLaunchSpeed,
+                maxLaunchSpeed,
+                ChargePercent
+            );
+
+            isCharging = false;
+            shotQueued = true;
+        }
     }
 
     private void LateUpdate()
     {
-        if (queuedShot == ShotMode.None)
+        if (!shotQueued)
         {
             return;
         }
 
-        bool aimed = queuedShot == ShotMode.Aimed;
-        Camera view = aimed || (shootingCamera != null && shootingCamera.isActiveAndEnabled)
-            ? shootingCamera : normalCamera;
-        if (view == null || !view.isActiveAndEnabled || seedPrefab == null || !band.isActiveAndEnabled)
+        Camera view = playerLook != null
+            ? playerLook.ActiveCamera
+            : shootingCamera;
+
+        if (view == null ||
+            !view.isActiveAndEnabled ||
+            seedPrefab == null ||
+            band == null ||
+            !band.isActiveAndEnabled)
         {
             CancelShot();
             return;
@@ -72,39 +121,243 @@ public sealed class SlingshotFire : MonoBehaviour
             CancelShot();
             return;
         }
+
+        // Wait until the existing band animation
+        // is ready to release the seed.
         if (!band.TryReleaseShot(out Vector3 origin))
         {
             return;
         }
 
-        CancelShot();
+        Vector3 direction = AimDirection(
+            view,
+            origin
+        );
+
+        SeedProjectile seed = Instantiate(
+            seedPrefab,
+            origin,
+            Quaternion.LookRotation(direction)
+        );
+
+        DrawPredictedTrajectory(
+            origin,
+            direction * queuedLaunchSpeed
+        );
+
+        seed.Launch(
+            transform,
+            direction * queuedLaunchSpeed
+        );
+
         nextShotTime = Time.time + shotCooldown;
-        Vector3 direction = AimDirection(view, origin);
-        SeedProjectile seed = Instantiate(seedPrefab, origin, Quaternion.LookRotation(direction));
-        seed.Launch(transform, direction * seedSpeed);
+
+        CancelShot();
+    }
+
+    public void CancelShot()
+    {
+        isCharging = false;
+        shotQueued = false;
+        chargeTime = 0f;
+        queuedLaunchSpeed = 0f;
     }
 
     private Vector3 AimDirection(Camera view, Vector3 origin)
     {
-        Ray ray = view.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Ray ray = view.ViewportPointToRay(
+            new Vector3(0.5f, 0.5f, 0f)
+        );
+
         float nearest = aimRange;
-        float muzzleDepth = Vector3.Dot(origin - ray.origin, ray.direction);
-        foreach (RaycastHit hit in Physics.RaycastAll(ray, aimRange, ~0, QueryTriggerInteraction.Ignore))
+
+        Collider targetCollider = null;
+
+        float muzzleDepth = Vector3.Dot(
+            origin - ray.origin,
+            ray.direction
+        );
+
+        // Find the intended target beneath the crosshair.
+        foreach (RaycastHit hit in Physics.RaycastAll(
+            ray,
+            aimRange,
+            ~0,
+            QueryTriggerInteraction.Ignore))
         {
-            if (hit.distance > muzzleDepth && hit.distance < nearest
-                && !hit.collider.transform.IsChildOf(transform)
-                && hit.collider.GetComponentInParent<SeedProjectile>() == null)
+            if (hit.distance > muzzleDepth &&
+                hit.distance < nearest &&
+                !hit.collider.transform.IsChildOf(transform) &&
+                hit.collider.GetComponentInParent<SeedProjectile>() == null)
             {
                 nearest = hit.distance;
+                targetCollider = hit.collider;
             }
         }
 
-        Vector3 toTarget = ray.GetPoint(nearest) - origin;
-        return Vector3.Dot(toTarget, ray.direction) > 0f ? toTarget.normalized : ray.direction;
+        Debug.Log(
+            targetCollider != null
+                ? $"Aiming at: {targetCollider.name} | Distance: {nearest:F2}"
+                : $"No target hit. Using aim range: {aimRange}"
+        );
+
+        Vector3 target = ray.GetPoint(nearest);
+        Vector3 toTarget = target - origin;
+
+        Debug.DrawLine(
+            target - Vector3.right * 0.25f,
+            target + Vector3.right * 0.25f,
+            Color.magenta,
+            10f
+        );
+
+        Debug.DrawLine(
+            target - Vector3.up * 0.25f,
+            target + Vector3.up * 0.25f,
+            Color.magenta,
+            10f
+        );
+
+        Debug.DrawLine(
+            target - Vector3.forward * 0.25f,
+            target + Vector3.forward * 0.25f,
+            Color.magenta,
+            10f
+        );
+
+        Debug.DrawLine(
+            ray.origin,
+            target,
+            Color.green,
+            3f
+        );
+
+        Debug.DrawLine(
+            origin,
+            target,
+            Color.cyan,
+            3f
+        );
+
+        // Prevent shooting backward toward the camera.
+        if (Vector3.Dot(toTarget, ray.direction) <= 0f)
+        {
+            return ray.direction;
+        }
+
+        if (TryCalculateBallisticDirection(
+            origin,
+            target,
+            maxLaunchSpeed,
+            out Vector3 direction))
+        {
+            Debug.DrawRay(
+                origin,
+                direction * 10f,
+                Color.yellow,
+                3f
+            );
+
+            return direction;
+        }
+
+        // Fall back to direct aiming if the target
+        // cannot be reached at maximum launch speed.
+        return toTarget.normalized;
+    }
+
+    private bool TryCalculateBallisticDirection(
+    Vector3 origin,
+    Vector3 target,
+    float speed,
+    out Vector3 direction)
+    {
+        direction = Vector3.zero;
+
+        Vector3 displacement = target - origin;
+
+        float gravity = Mathf.Abs(Physics.gravity.y);
+
+        Vector3 horizontal = new Vector3(
+            displacement.x,
+            0f,
+            displacement.z
+        );
+
+        float distance = horizontal.magnitude;
+        float height = displacement.y;
+
+        if (distance < 0.001f ||
+            gravity < 0.001f ||
+            speed <= 0f)
+        {
+            direction = displacement.normalized;
+            return true;
+        }
+
+        float speedSquared = speed * speed;
+
+        float discriminant =
+            speedSquared * speedSquared -
+            gravity *
+            (
+                gravity * distance * distance +
+                2f * height * speedSquared
+            );
+
+        // The target is outside the projectile's
+        // physically achievable range.
+        if (discriminant < 0f)
+        {
+            return false;
+        }
+
+        // Choose the lower, faster trajectory.
+        float angle = Mathf.Atan2(
+            speedSquared - Mathf.Sqrt(discriminant),
+            gravity * distance
+        );
+
+        direction =
+            horizontal.normalized * Mathf.Cos(angle) +
+            Vector3.up * Mathf.Sin(angle);
+
+        direction.Normalize();
+
+        return true;
     }
 
     private void OnDisable()
     {
         CancelShot();
+    }
+
+    private void DrawPredictedTrajectory(
+    Vector3 origin,
+    Vector3 velocity)
+    {
+        Vector3 previousPoint = origin;
+
+        const float step = 0.05f;
+        const int steps = 60;
+
+        for (int i = 1; i <= steps; i++)
+        {
+            float t = i * step;
+
+            Vector3 point =
+                origin +
+                velocity * t +
+                0.5f * Physics.gravity * t * t;
+
+            Debug.DrawLine(
+                previousPoint,
+                point,
+                Color.yellow,
+                5f
+            );
+
+            previousPoint = point;
+        }
     }
 }

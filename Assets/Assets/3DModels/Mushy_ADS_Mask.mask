@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mushy_ADS_Mask
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 1
+  - m_Path: Armature
+    m_Weight: 1
+  - m_Path: Armature/Camera
+    m_Weight: 1
+  - m_Path: Armature/hip.L
+    m_Weight: 0
+  - m_Path: Armature/hip.L/leg.L
+    m_Weight: 0
+  - m_Path: Armature/hip.L/leg.L/leg.L_end
+    m_Weight: 1
+  - m_Path: Armature/hip.R
+    m_Weight: 0
+  - m_Path: Armature/hip.R/leg.R
+    m_Weight: 0
+  - m_Path: Armature/hip.R/leg.R/leg.R_end
+    m_Weight: 0
+  - m_Path: Armature/Light
+    m_Weight: 0
+  - m_Path: Armature/spine.001
+    m_Weight: 1
+  - m_Path: Armature/spine.001/head.001
+    m_Weight: 1
+  - m_Path: Armature/spine.001/head.001/head.001_end
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.L
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.L/upperhand.L
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.L/upperhand.L/upperhand.L_end
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.R
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.R/upperhand.R
+    m_Weight: 1
+  - m_Path: Armature/spine.001/upperarm.R/upperhand.R/upperhand.R_end
+    m_Weight: 1
+  - m_Path: Cube
+    m_Weight: 1
+  - m_Path: Cube.002
+    m_Weight: 1
+  - m_Path: Empty
+    m_Weight: 1
+  - m_Path: Sphere
+    m_Weight: 1

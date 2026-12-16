@@ -55,7 +55,7 @@ public sealed class GameOverScreen : MonoBehaviour
         menuEvents.SetSelectedGameObject(retryButton.gameObject);
     }
 
-    private void Retry() => LoadScene("GameScene");
+    private void Retry() => LoadScene(SceneManager.GetActiveScene().name);
 
     private void ReturnToMainMenu() => LoadScene("MainMenu");
 

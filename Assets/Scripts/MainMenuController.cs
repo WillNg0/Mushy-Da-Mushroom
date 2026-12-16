@@ -19,6 +19,13 @@ public class MainMenuController : MonoBehaviour
     // opens the game scene
     public void PlayGame()
     {
+        DemoModeSettings.SelectMode(false);
+        SceneManager.LoadScene("GameScene");
+    }
+
+    public void PlayDemo()
+    {
+        DemoModeSettings.SelectMode(true);
         SceneManager.LoadScene("GameScene");
     }
 

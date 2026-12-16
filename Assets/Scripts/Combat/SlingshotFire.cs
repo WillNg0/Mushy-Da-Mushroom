@@ -25,6 +25,9 @@ public sealed class SlingshotFire : MonoBehaviour
     [SerializeField, Min(0.1f)]
     private float maxChargeTime = 1.5f;
 
+    [SerializeField, Min(1f)]
+    private float fullChargeDamageMultiplier = 2f;
+
     private SlingshotBandDraw band;
 
     private PlayerLook playerLook;
@@ -34,6 +37,7 @@ public sealed class SlingshotFire : MonoBehaviour
 
     private float chargeTime;
     private float queuedLaunchSpeed;
+    private float queuedDamageMultiplier = 1f;
     private float nextShotTime;
 
     public bool IsCharging => isCharging;
@@ -84,6 +88,7 @@ public sealed class SlingshotFire : MonoBehaviour
         // Release LMB to fire.
         if (isCharging && fireReleased)
         {
+            queuedDamageMultiplier = Mathf.Lerp(1f, fullChargeDamageMultiplier, ChargePercent);
             queuedLaunchSpeed = Mathf.Lerp(
                 minLaunchSpeed,
                 maxLaunchSpeed,
@@ -147,7 +152,8 @@ public sealed class SlingshotFire : MonoBehaviour
 
         seed.Launch(
             transform,
-            direction * queuedLaunchSpeed
+            direction * queuedLaunchSpeed,
+            queuedDamageMultiplier
         );
 
         nextShotTime = Time.time + shotCooldown;
@@ -161,6 +167,7 @@ public sealed class SlingshotFire : MonoBehaviour
         shotQueued = false;
         chargeTime = 0f;
         queuedLaunchSpeed = 0f;
+        queuedDamageMultiplier = 1f;
     }
 
     private Vector3 AimDirection(Camera view, Vector3 origin)

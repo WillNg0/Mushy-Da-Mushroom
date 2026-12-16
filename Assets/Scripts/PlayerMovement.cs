@@ -54,6 +54,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
 
     private CharacterController controller;
+    private PlayerStamina stamina;
     private Vector3 playerVelocity;
 
     private bool isGrounded;
@@ -96,6 +97,7 @@ public class PlayerMovement : MonoBehaviour
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+        stamina = GetComponent<PlayerStamina>();
 
         if (rollAnimator == null)
             rollAnimator = GetComponentInChildren<Animator>(true);
@@ -126,6 +128,9 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 direction = GetCameraRelativeDirection(input);
         if (direction.sqrMagnitude <= 0.01f)
+            return;
+
+        if (stamina != null && !stamina.TrySpendRoll())
             return;
 
         lockedRollDirection = direction.normalized;
@@ -218,6 +223,16 @@ public class PlayerMovement : MonoBehaviour
             isMoving = input.sqrMagnitude > 0.01f;
             Vector3 moveDirection = GetCameraRelativeDirection(input);
 
+            // Consume stamina while sprinting.
+            if (isMoving && IsRunning && stamina != null)
+            {
+                stamina.SpendSprint(Time.deltaTime);
+
+                if (stamina.Current <= 0f)
+                    isRunning = false;
+            }
+
+            // Preserve ADS rotation and normal movement rotation.
             if (characterVisual != null)
             {
                 Vector3 facingDirection = moveDirection;
@@ -274,7 +289,7 @@ public class PlayerMovement : MonoBehaviour
 
     public void SetRunning(bool running)
     {
-        isRunning = running;
+        isRunning = running && (stamina == null || stamina.CanStartSprint);
     }
 
     public void SetCrouching(bool crouching)

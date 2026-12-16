@@ -10,10 +10,14 @@ public class SeedProjectile : MonoBehaviour
     private TrailRenderer trail;
     private PlayerLook playerLook;
     private bool spent;
+    private int shotDamage;
 
     public void Launch(Transform owner, Vector3 velocity)
     {
         playerLook = owner.GetComponent<PlayerLook>();
+        SlingshotUpgrades upgrades = FindAnyObjectByType<SlingshotUpgrades>();
+        shotDamage = upgrades != null && upgrades.gameObject.scene == owner.gameObject.scene
+            ? upgrades.GetShotDamage(damage) : damage;
         Collider seedCollider = GetComponent<Collider>();
         foreach (Collider ownerCollider in owner.GetComponentsInChildren<Collider>())
         {
@@ -80,7 +84,7 @@ public class SeedProjectile : MonoBehaviour
             }
 
             int priorHealth = health.CurrentHealth;
-            health.TakeDamage(damage);
+            health.TakeDamage(shotDamage);
             int damageDealt = priorHealth - health.CurrentHealth;
             if (damageDealt > 0)
             {

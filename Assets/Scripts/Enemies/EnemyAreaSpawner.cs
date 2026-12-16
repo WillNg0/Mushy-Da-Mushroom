@@ -59,7 +59,8 @@ public class EnemyAreaSpawner : MonoBehaviour
         return IsConfigured && IsOpen && CollectCandidates(round) > 0;
     }
 
-    public bool TrySpawnEnemy(int round, out Health spawned, out EnemyType type)
+    public bool TrySpawnEnemy(int round, out Health spawned, out EnemyType type,
+        float healthMultiplier = 1f, float speedMultiplier = 1f)
     {
         spawned = null;
         type = null;
@@ -71,7 +72,7 @@ public class EnemyAreaSpawner : MonoBehaviour
 
         int typeIndex = PickEnemyType();
         type = enemyTypes[typeIndex];
-        if (!TrySpawn(type.prefab, typeIndex, out spawned))
+        if (!TrySpawn(type.prefab, typeIndex, out spawned, healthMultiplier, speedMultiplier))
         {
             type = null;
             return false;
@@ -127,7 +128,8 @@ public class EnemyAreaSpawner : MonoBehaviour
         return count;
     }
 
-    private bool TrySpawn(GameObject prefab, int typeIndex, out Health health)
+    private bool TrySpawn(GameObject prefab, int typeIndex, out Health health,
+        float healthMultiplier, float speedMultiplier)
     {
         health = null;
         NavMeshAgent settings = prefab.GetComponent<NavMeshAgent>();
@@ -176,6 +178,8 @@ public class EnemyAreaSpawner : MonoBehaviour
             GameObject instance = Instantiate(prefab, floor.position, rotation, enemyContainer);
             instance.name = prefab.name;
             health = instance.GetComponent<Health>();
+            health.SetMaxHealth(Mathf.RoundToInt(health.maxHealth * Mathf.Max(1f, healthMultiplier)));
+            ApplyMovementScale(instance, Mathf.Max(1f, speedMultiplier));
             if (!AssignTarget(instance))
             {
                 Destroy(instance);
@@ -195,6 +199,27 @@ public class EnemyAreaSpawner : MonoBehaviour
         }
 
         return false;
+    }
+
+    private void ApplyMovementScale(GameObject enemy, float multiplier)
+    {
+        if (enemy.TryGetComponent(out SlimeEnemy slime))
+        {
+            slime.moveSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out FlyingEnemy flyer))
+        {
+            flyer.moveSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out ChargingMushroom mushroom))
+        {
+            mushroom.moveSpeed *= multiplier;
+            mushroom.chargeSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out RockGolem golem))
+        {
+            golem.moveSpeed *= multiplier;
+        }
     }
 
     private bool AssignTarget(GameObject enemy)

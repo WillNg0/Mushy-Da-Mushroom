@@ -15,6 +15,8 @@ public class GameHud : MonoBehaviour
 
     private RoundManager rounds;
     private PointsBank pointsBank;
+    private SlingshotUpgrades upgrades;
+    private TextMeshProUGUI damageLabel;
     private TextMeshProUGUI pointsLabel;
     private TextMeshProUGUI pointsPopup;
     private int displayedPoints;
@@ -28,6 +30,7 @@ public class GameHud : MonoBehaviour
     {
         rounds = GetComponent<RoundManager>();
         pointsBank = GetComponent<PointsBank>();
+        upgrades = GetComponent<SlingshotUpgrades>();
         displayedPoints = pointsBank.Points;
 
         GameObject canvasObject = new GameObject("Game HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -50,6 +53,9 @@ public class GameHud : MonoBehaviour
         pointsPopup.alpha = 0f;
         statusLabel = CreateText(canvasObject.transform, "Status", 30f, TextAlignmentOptions.TopLeft,
             new Vector2(0f, 1f), new Vector2(42f, -145f), new Vector2(600f, 50f));
+        damageLabel = CreateText(canvasObject.transform, "Slingshot Damage", 28f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(42f, -195f), new Vector2(600f, 50f));
+        RefreshDamageLabel();
         banner = CreateText(canvasObject.transform, "Banner", 96f, TextAlignmentOptions.Center,
             new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1400f, 140f));
         banner.color = bannerColor;
@@ -59,6 +65,11 @@ public class GameHud : MonoBehaviour
     private void OnEnable()
     {
         rounds.RoundStarted += OnRoundStarted;
+        if (upgrades != null)
+        {
+            upgrades.Changed += OnUpgradePurchased;
+            RefreshDamageLabel();
+        }
         pointsBank.Changed += OnPointsChanged;
         OnPointsChanged(pointsBank.Points);
         rounds.RoundCompleted += OnRoundCompleted;
@@ -67,8 +78,24 @@ public class GameHud : MonoBehaviour
     private void OnDisable()
     {
         rounds.RoundStarted -= OnRoundStarted;
+        if (upgrades != null)
+        {
+            upgrades.Changed -= OnUpgradePurchased;
+        }
         pointsBank.Changed -= OnPointsChanged;
         rounds.RoundCompleted -= OnRoundCompleted;
+    }
+
+    private void RefreshDamageLabel()
+    {
+        damageLabel.text = upgrades != null
+            ? "Slingshot " + upgrades.Tier + " - " + upgrades.CurrentDamage + " damage" : "";
+    }
+
+    private void OnUpgradePurchased()
+    {
+        RefreshDamageLabel();
+        ShowBanner("Slingshot upgraded! " + upgrades.CurrentDamage + " damage");
     }
 
     private void OnPointsChanged(int total)

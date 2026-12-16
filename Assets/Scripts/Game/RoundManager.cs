@@ -21,6 +21,47 @@ public class RoundManager : MonoBehaviour
     [Min(1)] public int maximumAlive = 6;
     [Min(0.1f)] public float spawnPace = 0.75f;
 
+    [Header("Difficulty per round")]
+    [Min(0)] public int additionalEnemiesPerRound = 1;
+    [Min(0)] public int additionalAlivePerRound = 1;
+    [Min(1)] public int aliveLimit = 14;
+    [Min(0f)] public float spawnPaceReduction = 0.05f;
+    [Min(0.1f)] public float minimumSpawnPace = 0.4f;
+    [Min(0f)] public float healthIncreasePerRound = 0.15f;
+    [Min(0f)] public float speedIncreasePerRound = 0.03f;
+    [Min(1f)] public float maximumSpeedMultiplier = 1.3f;
+
+    public int CurrentRoundSize => GetRoundSize(Round);
+    public int CurrentAliveLimit => GetAliveLimit(Round);
+    public float CurrentSpawnPace => GetSpawnPace(Round);
+    public float HealthMultiplier => GetHealthMultiplier(Round);
+    public float SpeedMultiplier => GetSpeedMultiplier(Round);
+
+    public int GetRoundSize(int round)
+    {
+        return enemiesPerRound + additionalEnemiesPerRound * Mathf.Max(0, round - 1);
+    }
+
+    public int GetAliveLimit(int round)
+    {
+        return Mathf.Min(maximumAlive + additionalAlivePerRound * Mathf.Max(0, round - 1), aliveLimit);
+    }
+
+    public float GetSpawnPace(int round)
+    {
+        return Mathf.Max(minimumSpawnPace, spawnPace - spawnPaceReduction * Mathf.Max(0, round - 1));
+    }
+
+    public float GetHealthMultiplier(int round)
+    {
+        return 1f + healthIncreasePerRound * Mathf.Max(0, round - 1);
+    }
+
+    public float GetSpeedMultiplier(int round)
+    {
+        return Mathf.Min(1f + speedIncreasePerRound * Mathf.Max(0, round - 1), maximumSpeedMultiplier);
+    }
+
     public int Round { get; private set; }
     public RoundState State { get; private set; } = RoundState.Intermission;
     public float BreakTimeLeft => Mathf.Max(0f, breakEndsAt - Time.time);
@@ -88,9 +129,9 @@ public class RoundManager : MonoBehaviour
             return;
         }
 
-        if (enemiesToSpawn > 0 && livingEnemies.Count < maximumAlive && Time.time >= nextSpawnAt)
+        if (enemiesToSpawn > 0 && livingEnemies.Count < CurrentAliveLimit && Time.time >= nextSpawnAt)
         {
-            nextSpawnAt = Time.time + (TrySpawnOne() ? spawnPace : 0.5f);
+            nextSpawnAt = Time.time + (TrySpawnOne() ? CurrentSpawnPace : 0.5f);
         }
 
         if (enemiesToSpawn == 0 && livingEnemies.Count == 0)
@@ -102,7 +143,7 @@ public class RoundManager : MonoBehaviour
     private void StartNextRound()
     {
         Round++;
-        enemiesToSpawn = enemiesPerRound;
+        enemiesToSpawn = CurrentRoundSize;
         State = RoundState.Active;
         nextSpawnAt = Time.time;
         RoundStarted?.Invoke(Round);
@@ -137,7 +178,7 @@ public class RoundManager : MonoBehaviour
         }
 
         EnemyAreaSpawner area = eligibleSpawners[UnityEngine.Random.Range(0, eligibleSpawners.Count)];
-        if (!area.TrySpawnEnemy(Round, out Health enemy, out EnemyAreaSpawner.EnemyType type))
+        if (!area.TrySpawnEnemy(Round, out Health enemy, out EnemyAreaSpawner.EnemyType type, HealthMultiplier, SpeedMultiplier))
         {
             return false;
         }
@@ -203,9 +244,10 @@ public class RoundManager : MonoBehaviour
 
     public string DescribeRound()
     {
-        return "Round " + Round + " (" + State + "): " + enemiesPerRound + " enemies, max " + maximumAlive
-            + " alive, one every " + spawnPace.ToString("0.0") + "s. Remaining " + EnemiesRemaining
-            + ", alive " + livingEnemies.Count + ". Player health "
+        return "Round " + Round + " (" + State + "): " + CurrentRoundSize + " enemies, max " + CurrentAliveLimit
+            + " alive, one every " + CurrentSpawnPace.ToString("0.00") + "s. Remaining " + EnemiesRemaining
+            + ", alive " + livingEnemies.Count + ". Health x" + HealthMultiplier.ToString("0.00")
+            + ", speed x" + SpeedMultiplier.ToString("0.00") + ". Player health "
             + (Player != null ? Player.CurrentHealth + "/" + Player.maxHealth : "missing") + ".";
     }
 

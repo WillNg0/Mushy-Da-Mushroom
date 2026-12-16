@@ -87383,6 +87383,7 @@ GameObject:
   - component: {fileID: 1958786671}
   - component: {fileID: 1958786670}
   - component: {fileID: 1958786674}
+  - component: {fileID: 1958786675}
   m_Layer: 0
   m_Name: Game Director
   m_TagString: Untagged
@@ -87439,6 +87440,14 @@ MonoBehaviour:
   enemiesPerRound: 6
   maximumAlive: 6
   spawnPace: 0.75
+  additionalEnemiesPerRound: 1
+  additionalAlivePerRound: 1
+  aliveLimit: 14
+  spawnPaceReduction: 0.05
+  minimumSpawnPace: 0.4
+  healthIncreasePerRound: 0.15
+  speedIncreasePerRound: 0.03
+  maximumSpeedMultiplier: 1.3
 --- !u!4 &1958786673
 Transform:
   m_ObjectHideFlags: 0
@@ -87466,6 +87475,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 877b5cb9fea1d1443a27d3ec694588d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PointsBank
+--- !u!114 &1958786675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476c9cc08003cdd41aa9ee8ba3ec0b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlingshotUpgrades
+  startingDamage: 20
+  tiers:
+  - damage: 30
+    cost: 400
+  - damage: 45
+    cost: 900
+  - damage: 65
+    cost: 1600
 --- !u!1 &1964786087
 GameObject:
   m_ObjectHideFlags: 0
@@ -96343,6 +96372,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1772142560084064597, guid: 3d248532d520ee147a40c35baa952856, type: 3}
   m_PrefabInstance: {fileID: 2112440818583289820}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &3571669193460435549
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 815770093474341535, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_Name
+      value: Mushroom Upgrade Station
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -28
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.019999504
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -35
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8944272
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.44721362
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
 --- !u!1001 &5027365878340719741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96923,3 +97009,4 @@ SceneRoots:
   - {fileID: 1898315163}
   - {fileID: 213000011}
   - {fileID: 1958786673}
+  - {fileID: 3571669193460435549}

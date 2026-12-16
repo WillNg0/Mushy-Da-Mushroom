@@ -31,6 +31,12 @@ public class Health : MonoBehaviour
         }
     }
 
+    public void SetMaxHealth(int amount)
+    {
+        maxHealth = Mathf.Max(1, amount);
+        ResetHealth();
+    }
+
     public void ResetHealth()
     {
         CurrentHealth = maxHealth;

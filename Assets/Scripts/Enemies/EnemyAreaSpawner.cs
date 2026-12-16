@@ -5,12 +5,18 @@ using UnityEngine.AI;
 
 public class EnemyAreaSpawner : MonoBehaviour
 {
+    private const int HitPoints = 10;
+
     [Serializable]
     public class EnemyType
     {
         public GameObject prefab;
-        [Min(1f)] public float spawnInterval = 12f;
+        [Tooltip("Relative spawn chance within this area.")]
+        [Min(0f)] public float weight = 1f;
+        [Tooltip("First round this enemy can spawn.")]
+        [Min(1)] public int firstRound = 1;
         [Min(1)] public int maximumAlive = 2;
+        [Min(0)] public int killPoints = 50;
     }
 
     public Health player;
@@ -18,85 +24,119 @@ public class EnemyAreaSpawner : MonoBehaviour
     public Transform[] spawnPoints;
     public Transform enemyContainer;
     public EnemyType[] enemyTypes;
-    [Min(0f)] public float initialDelay = 3f;
     [Min(1f)] public float minimumPlayerDistance = 6f;
     [Min(0f)] public float spawnSpread = 1.5f;
 
     public int AliveCount => livingEnemies.Count;
+    public bool IsOpen => requiredGate == null || requiredGate.IsUnlocked;
+    public bool IsConfigured { get; private set; }
 
     private class SpawnedEnemy
     {
         public Health health;
-        public int typeIndex;
+        public EnemyType type;
     }
+
+    private PointsBank pointsBank;
+    private RoundManager rounds;
 
     private readonly List<SpawnedEnemy> livingEnemies = new List<SpawnedEnemy>();
-    private float[] nextSpawnTimes;
-    private bool areaWasOpen;
+    private readonly List<int> candidates = new List<int>();
 
-    private void OnEnable()
+    private void Awake()
     {
-        areaWasOpen = false;
-    }
-
-    private void Start()
-    {
-        if (player == null || enemyContainer == null || spawnPoints == null || spawnPoints.Length == 0
-            || enemyTypes == null || enemyTypes.Length == 0)
+        pointsBank = FindAnyObjectByType<PointsBank>();
+        rounds = FindAnyObjectByType<RoundManager>();
+        IsConfigured = player != null && enemyContainer != null && spawnPoints != null && spawnPoints.Length > 0
+            && enemyTypes != null && enemyTypes.Length > 0;
+        if (!IsConfigured)
         {
             Debug.LogError("Assign a player, enemy container, spawn points, and enemy types to " + name + ".", this);
-            enabled = false;
         }
     }
 
-    private void Update()
+    public bool HasEligibleType(int round)
     {
         RemoveMissingEnemies();
-
-        if (player == null || player.IsDead || (requiredGate != null && !requiredGate.IsUnlocked))
-        {
-            areaWasOpen = false;
-            return;
-        }
-
-        if (!areaWasOpen)
-        {
-            nextSpawnTimes = new float[enemyTypes.Length];
-            for (int i = 0; i < enemyTypes.Length; i++)
-            {
-                nextSpawnTimes[i] = Time.time + initialDelay + i * 2f;
-            }
-            areaWasOpen = true;
-        }
-
-        for (int i = 0; i < enemyTypes.Length; i++)
-        {
-            if (Time.time < nextSpawnTimes[i])
-            {
-                continue;
-            }
-
-            EnemyType type = enemyTypes[i];
-            nextSpawnTimes[i] = Time.time + Mathf.Max(1f, type.spawnInterval);
-            if (CountEnemies(i) >= type.maximumAlive || type.prefab == null)
-            {
-                continue;
-            }
-
-            if (!TrySpawn(type.prefab, i))
-            {
-                // A player or another enemy occupying an entrance should only delay spawning.
-                nextSpawnTimes[i] = Time.time + 2f;
-            }
-        }
+        return IsConfigured && IsOpen && CollectCandidates(round) > 0;
     }
 
-    private int CountEnemies(int typeIndex)
+    public bool TrySpawnEnemy(int round, out Health spawned, out EnemyType type,
+        float healthMultiplier = 1f, float speedMultiplier = 1f)
+    {
+        spawned = null;
+        type = null;
+        RemoveMissingEnemies();
+        if (!IsConfigured || !IsOpen || player == null || player.IsDead || CollectCandidates(round) == 0)
+        {
+            return false;
+        }
+
+        int typeIndex = PickEnemyType();
+        type = enemyTypes[typeIndex];
+        if (!TrySpawn(type.prefab, type, out spawned, healthMultiplier, speedMultiplier))
+        {
+            type = null;
+            return false;
+        }
+        return true;
+    }
+
+    public bool CanSpawnType(EnemyType type)
+    {
+        RemoveMissingEnemies();
+        return IsConfigured && IsOpen && type != null && type.prefab != null
+            && CountEnemies(type.prefab) < type.maximumAlive;
+    }
+
+    public bool TrySpawnType(EnemyType type, out Health spawned, float healthMultiplier, float speedMultiplier)
+    {
+        spawned = null;
+        return CanSpawnType(type) && player != null && !player.IsDead
+            && TrySpawn(type.prefab, type, out spawned, healthMultiplier, speedMultiplier);
+    }
+
+    private int CollectCandidates(int round)
+    {
+        candidates.Clear();
+        for (int i = 0; i < enemyTypes.Length; i++)
+        {
+            EnemyType type = enemyTypes[i];
+            if (type.prefab != null && type.weight > 0f && type.firstRound <= round
+                && CountEnemies(type.prefab) < type.maximumAlive)
+            {
+                candidates.Add(i);
+            }
+        }
+        return candidates.Count;
+    }
+
+    private int PickEnemyType()
+    {
+        float total = 0f;
+        foreach (int index in candidates)
+        {
+            total += enemyTypes[index].weight;
+        }
+
+        float roll = UnityEngine.Random.value * total;
+        foreach (int index in candidates)
+        {
+            roll -= enemyTypes[index].weight;
+            if (roll <= 0f)
+            {
+                return index;
+            }
+        }
+        return candidates[candidates.Count - 1];
+    }
+
+    private int CountEnemies(GameObject prefab)
     {
         int count = 0;
         foreach (SpawnedEnemy enemy in livingEnemies)
         {
-            if (enemy.typeIndex == typeIndex)
+            if (enemy.type.prefab == prefab)
             {
                 count++;
             }
@@ -104,13 +144,17 @@ public class EnemyAreaSpawner : MonoBehaviour
         return count;
     }
 
-    private bool TrySpawn(GameObject prefab, int typeIndex)
+    private bool TrySpawn(GameObject prefab, EnemyType type, out Health health,
+        float healthMultiplier, float speedMultiplier)
     {
+        health = null;
         NavMeshAgent settings = prefab.GetComponent<NavMeshAgent>();
         if (settings == null || prefab.GetComponent<Health>() == null)
         {
             return false;
         }
+
+        NavMeshPath spawnPath = new NavMeshPath();
 
         for (int attempt = 0; attempt < 12; attempt++)
         {
@@ -129,7 +173,14 @@ public class EnemyAreaSpawner : MonoBehaviour
                 continue;
             }
 
-            // Check the physical spawn volume as well as the navigation mesh.
+            // Keep the random offset on the same connected surface as its spawn point.
+            if (!NavMesh.CalculatePath(point.position, floor.position, settings.areaMask, spawnPath)
+                || spawnPath.status != NavMeshPathStatus.PathComplete)
+            {
+                continue;
+            }
+
+            // Keep the spawn volume clear of scenery and other enemies.
             float radius = Mathf.Max(0.2f, settings.radius);
             Vector3 bottom = floor.position + Vector3.up * (radius + 0.1f);
             Vector3 top = floor.position + Vector3.up * Mathf.Max(radius + 0.1f, settings.height - radius);
@@ -142,10 +193,13 @@ public class EnemyAreaSpawner : MonoBehaviour
             Quaternion rotation = facing.sqrMagnitude > 0.001f ? Quaternion.LookRotation(facing) : point.rotation;
             GameObject instance = Instantiate(prefab, floor.position, rotation, enemyContainer);
             instance.name = prefab.name;
-            Health health = instance.GetComponent<Health>();
+            health = instance.GetComponent<Health>();
+            health.SetMaxHealth(Mathf.RoundToInt(health.maxHealth * Mathf.Max(1f, healthMultiplier)));
+            ApplyMovementScale(instance, Mathf.Max(1f, speedMultiplier));
             if (!AssignTarget(instance))
             {
                 Destroy(instance);
+                health = null;
                 return false;
             }
 
@@ -154,12 +208,34 @@ public class EnemyAreaSpawner : MonoBehaviour
                 flyer.projectileContainer = enemyContainer;
             }
 
-            livingEnemies.Add(new SpawnedEnemy { health = health, typeIndex = typeIndex });
+            livingEnemies.Add(new SpawnedEnemy { health = health, type = type });
+            health.Damaged += OnEnemyDamaged;
             health.Died += OnEnemyDied;
             return true;
         }
 
         return false;
+    }
+
+    private void ApplyMovementScale(GameObject enemy, float multiplier)
+    {
+        if (enemy.TryGetComponent(out SlimeEnemy slime))
+        {
+            slime.moveSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out FlyingEnemy flyer))
+        {
+            flyer.moveSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out ChargingMushroom mushroom))
+        {
+            mushroom.moveSpeed *= multiplier;
+            mushroom.chargeSpeed *= multiplier;
+        }
+        else if (enemy.TryGetComponent(out RockGolem golem))
+        {
+            golem.moveSpeed *= multiplier;
+        }
     }
 
     private bool AssignTarget(GameObject enemy)
@@ -188,10 +264,28 @@ public class EnemyAreaSpawner : MonoBehaviour
         return true;
     }
 
+    private void OnEnemyDamaged(Health source)
+    {
+        if (pointsBank != null && (rounds == null || !rounds.IsSporeBurstActive))
+        {
+            pointsBank.AddCombatReward(HitPoints);
+        }
+    }
+
     private void OnEnemyDied(Health source)
     {
+        source.Damaged -= OnEnemyDamaged;
         source.Died -= OnEnemyDied;
-        livingEnemies.RemoveAll(enemy => enemy.health == source);
+
+        SpawnedEnemy enemy = livingEnemies.Find(entry => entry.health == source);
+        if (enemy != null)
+        {
+            livingEnemies.Remove(enemy);
+            if (pointsBank != null)
+            {
+                pointsBank.AddCombatReward(enemy.type.killPoints);
+            }
+        }
     }
 
     private void RemoveMissingEnemies()
@@ -203,6 +297,7 @@ public class EnemyAreaSpawner : MonoBehaviour
             {
                 if (health != null)
                 {
+                    health.Damaged -= OnEnemyDamaged;
                     health.Died -= OnEnemyDied;
                 }
                 livingEnemies.RemoveAt(i);
@@ -216,6 +311,7 @@ public class EnemyAreaSpawner : MonoBehaviour
         {
             if (enemy.health != null)
             {
+                enemy.health.Damaged -= OnEnemyDamaged;
                 enemy.health.Died -= OnEnemyDied;
             }
         }

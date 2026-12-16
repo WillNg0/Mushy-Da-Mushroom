@@ -10601,6 +10601,80 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
+--- !u!1001 &213000022
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1525952126782036927, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291882988
+      objectReference: {fileID: 0}
+    - target: {fileID: 1525952126782036927, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291293183
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4036937938906693617, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8662177277268475798, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: stamina
+      value: 
+      objectReference: {fileID: 1919129096}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+--- !u!1001 &213000023
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1525952126782036927, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291882988
+      objectReference: {fileID: 0}
+    - target: {fileID: 1525952126782036927, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291293183
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4036937938906693617, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8662177277268475798, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: health
+      value: 
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
 --- !u!1 &213848968
 GameObject:
   m_ObjectHideFlags: 0
@@ -13798,9 +13872,10 @@ MonoBehaviour:
   enemyContainer: {fileID: 1537202325}
   enemyTypes:
   - prefab: {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
-    spawnInterval: 8
+    weight: 1
+    firstRound: 1
     maximumAlive: 4
-  initialDelay: 3
+    killPoints: 60
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &275886661
@@ -41618,7 +41693,7 @@ Transform:
   m_GameObject: {fileID: 942152962}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -10, y: 0.01999998, z: 26}
+  m_LocalPosition: {x: -10, y: 0.019999504, z: 16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -79393,15 +79468,20 @@ MonoBehaviour:
   enemyContainer: {fileID: 374468848}
   enemyTypes:
   - prefab: {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
-    spawnInterval: 10
+    weight: 1
+    firstRound: 1
     maximumAlive: 2
+    killPoints: 60
   - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
-    spawnInterval: 14
+    weight: 1
+    firstRound: 1
     maximumAlive: 2
+    killPoints: 70
   - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
-    spawnInterval: 16
+    weight: 1
+    firstRound: 1
     maximumAlive: 1
-  initialDelay: 3
+    killPoints: 100
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &1755969704
@@ -84180,9 +84260,10 @@ MonoBehaviour:
   enemyContainer: {fileID: 286689762}
   enemyTypes:
   - prefab: {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
-    spawnInterval: 20
+    weight: 1
+    firstRound: 1
     maximumAlive: 1
-  initialDelay: 3
+    killPoints: 200
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &1862205434
@@ -86781,24 +86862,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
---- !u!114 &1919129096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1919129077}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22231693986b4a1098039f60a6665b86, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
-  maximum: 100
-  rollCost: 25
-  sprintCostPerSecond: 20
-  minimumSprintStamina: 15
-  regenerationDelay: 1
-  regenerationPerSecond: 20
 --- !u!114 &1919129093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86861,6 +86924,25 @@ MonoBehaviour:
   minLaunchSpeed: 5
   maxLaunchSpeed: 30
   maxChargeTime: 1.5
+  fullChargeDamageMultiplier: 2
+--- !u!114 &1919129096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22231693986b4a1098039f60a6665b86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maximum: 100
+  rollCost: 25
+  sprintCostPerSecond: 20
+  minimumSprintStamina: 15
+  regenerationDelay: 1
+  regenerationPerSecond: 20
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0
@@ -87287,7 +87369,7 @@ Transform:
   m_GameObject: {fileID: 1934808232}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -40, y: 1.22, z: -24}
+  m_LocalPosition: {x: -40, y: 0.01999998, z: -29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -87776,6 +87858,328 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1956094338}
   m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1958786669
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1958786673}
+  - component: {fileID: 1958786672}
+  - component: {fileID: 1958786671}
+  - component: {fileID: 1958786670}
+  - component: {fileID: 1958786674}
+  - component: {fileID: 1958786675}
+  - component: {fileID: 1958786676}
+  - component: {fileID: 1958786677}
+  m_Layer: 0
+  m_Name: Game Director
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1958786670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b1c650899c800d48b8fa8c294e7e896, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameDebugKeys
+  enableDebugKeys: 0
+  keepPlayerAlive: 1
+--- !u!114 &1958786671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fe983df7d2c8084a9ced8596097eeed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameHud
+  font: {fileID: 11400000, guid: 003fd7c4433394e33acac4e75279ee75, type: 2}
+  textColor: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
+  outlineColor: {r: 0.15686275, g: 0.10980392, b: 0.14117648, a: 1}
+  bannerColor: {r: 1, g: 0.8392157, b: 0.47058824, a: 1}
+  bannerDuration: 2.5
+--- !u!114 &1958786672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bce9ef47e7ee0134fbd10d317aa39b8a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoundManager
+  firstRoundDelay: 2
+  breakDuration: 4
+  startingRound: 1
+  enemiesPerRound: 6
+  maximumAlive: 6
+  spawnPace: 0.4
+  additionalEnemiesPerRound: 1
+  additionalAlivePerRound: 1
+  aliveLimit: 14
+  spawnPaceReduction: 0.025
+  minimumSpawnPace: 0.2
+  healthIncreasePerRound: 0.15
+  speedIncreasePerRound: 0.03
+  maximumSpeedMultiplier: 1.3
+  specialRounds:
+  - title: Swarm
+    fallbackTitle: Slime Swarm
+    firstRound: 5
+    repeatEvery: 10
+    enemies:
+    - {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    fallbackEnemies:
+    - {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    countMultiplier: 1.2
+    countLimit: 18
+    aliveLimit: 8
+    spawnPace: 0.3
+    healthGrowthMultiplier: 0.5
+    completionPoints: 300
+  - title: Stone
+    fallbackTitle: 
+    firstRound: 10
+    repeatEvery: 10
+    enemies:
+    - {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    - {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    fallbackEnemies: []
+    countMultiplier: 0.33333334
+    countLimit: 8
+    aliveLimit: 4
+    spawnPace: 0.6
+    healthGrowthMultiplier: 0.65
+    completionPoints: 300
+  enemyRoster:
+  - prefab: {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    weight: 1
+    firstRound: 1
+    maximumAlive: 6
+    killPoints: 60
+  - prefab: {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    weight: 1
+    firstRound: 3
+    maximumAlive: 3
+    killPoints: 60
+  - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
+    weight: 1
+    firstRound: 6
+    maximumAlive: 3
+    killPoints: 70
+  - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    weight: 1
+    firstRound: 8
+    maximumAlive: 2
+    killPoints: 100
+  - prefab: {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    weight: 1
+    firstRound: 10
+    maximumAlive: 2
+    killPoints: 200
+--- !u!4 &1958786673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1958786674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 877b5cb9fea1d1443a27d3ec694588d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PointsBank
+  doublePointsDuration: 12
+--- !u!114 &1958786675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 476c9cc08003cdd41aa9ee8ba3ec0b64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlingshotUpgrades
+  startingDamage: 20
+  tiers:
+  - damage: 30
+    cost: 400
+  - damage: 45
+    cost: 900
+  - damage: 65
+    cost: 1600
+  damageGrowthMultiplier: 1.25
+  priceGrowthMultiplier: 1.5
+  boostMultiplier: 2
+  boostDuration: 8
+--- !u!114 &1958786676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e671f9c2c55f14a888049ee66dda63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageGlowcapDropper
+  pickupPrefab: {fileID: 5350056975280237507, guid: e67e00e2e3f6194478fab7043a4ba4bf, type: 3}
+  doublePointsPrefab: {fileID: 955288027339839943, guid: 1ad75950cd18239458a54d498977e65a, type: 3}
+  doublePointsChance: 0.5
+  fullHealPrefab: {fileID: 3236405312909562426, guid: 26ea4acaf90fb1f40988fecf8ca6a7c7, type: 3}
+  fullHealChance: 0.3
+  sporeBurstPrefab: {fileID: 4551850615967980951, guid: c6de2b54c74f2f346898567d38424ae5, type: 3}
+  sporeBurstChance: 0.15
+  firstDropRound: 2
+  roundsBetweenDrops: 0
+  dropCooldown: 5
+  normalChance: 0.08
+  pressureChance: 0.18
+  chanceIncreasePerRound: 0.015
+  maximumNormalChance: 0.25
+  maximumPressureChance: 0.4
+  lowHealthThreshold: 0.4
+  nearbyEnemyThreshold: 3
+  pressureRadius: 8
+  minimumEnemiesRemaining: 3
+--- !u!114 &1958786677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee76193da38fa7e4bac7579ec543d511, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DemoModeSettings
+  firstRoundDelay: 1
+  breakDuration: 1
+  enemiesPerRound: 6
+  maximumAlive: 6
+  additionalEnemiesPerRound: 0
+  additionalAlivePerRound: 0
+  aliveLimit: 8
+  spawnPace: 0.18
+  spawnPaceReduction: 0.01
+  minimumSpawnPace: 0.12
+  healthIncreasePerRound: 0.05
+  speedIncreasePerRound: 0.02
+  maximumSpeedMultiplier: 1.2
+  specialRounds:
+  - title: Swarm
+    fallbackTitle: Slime Swarm
+    firstRound: 5
+    repeatEvery: 6
+    enemies:
+    - {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    fallbackEnemies:
+    - {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    countMultiplier: 1
+    countLimit: 10
+    aliveLimit: 6
+    spawnPace: 0.2
+    healthGrowthMultiplier: 0.35
+    completionPoints: 300
+  - title: Stone
+    fallbackTitle: 
+    firstRound: 6
+    repeatEvery: 6
+    enemies:
+    - {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    - {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    fallbackEnemies: []
+    countMultiplier: 0.5
+    countLimit: 5
+    aliveLimit: 3
+    spawnPace: 0.35
+    healthGrowthMultiplier: 0.65
+    completionPoints: 300
+  enemyRoster:
+  - prefab: {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    weight: 1
+    firstRound: 1
+    maximumAlive: 6
+    killPoints: 60
+  - prefab: {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    weight: 1
+    firstRound: 2
+    maximumAlive: 3
+    killPoints: 60
+  - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
+    weight: 1
+    firstRound: 3
+    maximumAlive: 3
+    killPoints: 70
+  - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    weight: 1
+    firstRound: 4
+    maximumAlive: 2
+    killPoints: 100
+  - prefab: {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    weight: 1
+    firstRound: 6
+    maximumAlive: 1
+    killPoints: 200
+  tiers:
+  - damage: 35
+    cost: 150
+  - damage: 55
+    cost: 300
+  - damage: 85
+    cost: 500
+  groveGates:
+  - {fileID: 7782638160760634907}
+  riseGates:
+  - {fileID: 5027365878340719743}
+  - {fileID: 5681762707332598521}
+  - {fileID: 6970153238113659242}
+  groveCost: 150
+  riseCost: 300
+  firstDropRound: 1
+  minimumEnemiesRemaining: 0
+  roundsBetweenDrops: 0
+  dropCooldown: 3
+  normalChance: 0.25
+  pressureChance: 0.4
+  chanceIncreasePerRound: 0.03
+  maximumNormalChance: 0.45
+  maximumPressureChance: 0.6
 --- !u!1 &1964786087
 GameObject:
   m_ObjectHideFlags: 0
@@ -96653,6 +97057,69 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1772142560084064597, guid: 3d248532d520ee147a40c35baa952856, type: 3}
   m_PrefabInstance: {fileID: 2112440818583289820}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &3571669193460435549
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 815770093474341535, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_Name
+      value: Mushroom Upgrade Station
+      objectReference: {fileID: 0}
+    - target: {fileID: 5481066710199514688, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_Text
+      value: 'SLINGSHOT UPGRADES
+
+        [E] 30 damage - 400 points'
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -28
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.019999504
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -35
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8944272
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.44721362
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
 --- !u!1001 &5027365878340719741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96661,6 +97128,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 474280384852388144, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
     - target: {fileID: 4070059292206424786, guid: d1f13514524a34343966b694a50c8d78, type: 3}
       propertyPath: m_LocalPosition.x
       value: -36
@@ -96709,6 +97182,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rise west unlock gate
       objectReference: {fileID: 0}
+    - target: {fileID: 8511646001946712572, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8960571944823880969, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: cost
+      value: 1500
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -96722,6 +97205,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4070059292206424786, guid: d1f13514524a34343966b694a50c8d78, type: 3}
   m_PrefabInstance: {fileID: 5027365878340719741}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5027365878340719743 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8960571944823880969, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+  m_PrefabInstance: {fileID: 5027365878340719741}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc9b71e0127bf741a6f9dcac3b6eee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapGate
 --- !u!1001 &5681762707332598519
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96730,6 +97224,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 1056422658281981367, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
     - target: {fileID: 2121548473572490735, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
       propertyPath: m_Name
       value: Rise east unlock gate
@@ -96778,6 +97278,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: Clearance Guide
       objectReference: {fileID: 0}
+    - target: {fileID: 6101281584138937187, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8457565530321171531, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: cost
+      value: 1500
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -96791,6 +97301,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2755593120454388693, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
   m_PrefabInstance: {fileID: 5681762707332598519}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5681762707332598521 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8457565530321171531, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+  m_PrefabInstance: {fileID: 5681762707332598519}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc9b71e0127bf741a6f9dcac3b6eee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapGate
 --- !u!1001 &6970153238113659240
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96802,6 +97323,22 @@ PrefabInstance:
     - target: {fileID: 933684988667715160, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
       propertyPath: m_Name
       value: Rise ramp unlock gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 4882249527376594484, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 6007764799273970225, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060782820145686680, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: cost
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 6233305593560519480, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
       propertyPath: m_LocalPosition.x
@@ -96875,9 +97412,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 2941567597433831794, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: m_Text
+      value: 'GROVE
+
+        [E] UNLOCK - 750'
+      objectReference: {fileID: 0}
     - target: {fileID: 5933834573635371900, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
       propertyPath: m_Name
       value: Grove unlock gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964018539604644304, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: m_Text
+      value: 'GROVE
+
+        [E] UNLOCK - 750'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7058264000256847575, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: cost
+      value: 750
       objectReference: {fileID: 0}
     - target: {fileID: 8284270236840579362, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
       propertyPath: m_Name
@@ -97151,40 +97704,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7801212328064516484, guid: b0e8d0eb68e9b1d4cbc290e4d10d9ddf, type: 3}
   m_PrefabInstance: {fileID: 8351775642518184481}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &213000022
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8662177277268475798, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
-      propertyPath: stamina
-      value:
-      objectReference: {fileID: 1919129096}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
---- !u!1001 &213000023
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8662177277268475798, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
-      propertyPath: health
-      value:
-      objectReference: {fileID: 1919129092}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -97202,6 +97721,8 @@ SceneRoots:
   - {fileID: 906114096}
   - {fileID: 1898315163}
   - {fileID: 213000011}
+  - {fileID: 1958786673}
+  - {fileID: 3571669193460435549}
   - {fileID: 213000020}
   - {fileID: 213000021}
   - {fileID: 213000022}

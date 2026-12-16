@@ -22,6 +22,7 @@ public class SlimeEnemy : MonoBehaviour
     public float lungeSeconds = 0.25f;
     public float recoverySeconds = 1.1f;
     public int attackDamage = 10;
+    [Min(1.8f)] public float barricadeSearchRange = 6f;
 
     public SlimeState State { get; private set; }
     public int AppearanceIndex { get; private set; }
@@ -38,11 +39,14 @@ public class SlimeEnemy : MonoBehaviour
     private float hopTime;
     private bool damageApplied;
     private MapBarricade attackedBarricade;
+    private MapBarricade blockingBarricade;
+    private NavMeshPath barricadePath;
     private string currentAnimation;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        barricadePath = new NavMeshPath();
         health = GetComponent<Health>();
         health.Died += OnDeath;
         visualPosition = visualRoot.localPosition;
@@ -122,11 +126,18 @@ public class SlimeEnemy : MonoBehaviour
         {
             nextPathUpdate = Time.time + 0.2f;
 
-            if (NavMesh.SamplePosition(Target.transform.position, out NavMeshHit hit, 1.5f, agent.areaMask))
+            bool blockedPath = !agent.pathPending && agent.pathStatus == NavMeshPathStatus.PathPartial;
+            if (blockedPath || blockingBarricade != null)
+            {
+                blockingBarricade = FindBlockingBarricade(Target.transform.position - transform.position, barricadeSearchRange);
+            }
+
+            bool approaching = blockingBarricade != null && TryApproachBarricade(blockingBarricade);
+            if (!approaching && NavMesh.SamplePosition(Target.transform.position, out NavMeshHit hit, 1.5f, agent.areaMask))
             {
                 agent.SetDestination(hit.position);
             }
-            else
+            else if (!approaching)
             {
                 // A player on an inaccessible platform cannot pull a slime off the ground.
                 agent.ResetPath();
@@ -143,7 +154,9 @@ public class SlimeEnemy : MonoBehaviour
             return;
         }
 
-        MapBarricade barricade = FindBlockingBarricade(toTarget);
+        Vector3 toBarricade = blockingBarricade != null && blockingBarricade.IsClosed
+            ? blockingBarricade.transform.position - transform.position : toTarget;
+        MapBarricade barricade = FindBlockingBarricade(toBarricade);
 
         if (barricade != null)
         {
@@ -152,12 +165,31 @@ public class SlimeEnemy : MonoBehaviour
         }
     }
 
-    private MapBarricade FindBlockingBarricade(Vector3 toTarget)
+    private bool TryApproachBarricade(MapBarricade barricade)
+    {
+        Collider panel = barricade.barrier.GetComponentInChildren<Collider>();
+        if (panel == null) return false;
+
+        Vector3 edge = panel.ClosestPoint(transform.position + Vector3.up * .55f);
+        Vector3 away = Vector3.ProjectOnPlane(transform.position - edge, Vector3.up).normalized;
+        Vector3 approach = edge + away * (agent.radius + .2f);
+        approach.y = transform.position.y;
+        if (!NavMesh.SamplePosition(approach, out NavMeshHit floor, 1f, agent.areaMask)
+            || !agent.CalculatePath(floor.position, barricadePath)
+            || barricadePath.status != NavMeshPathStatus.PathComplete)
+        {
+            return false;
+        }
+        agent.SetPath(barricadePath);
+        return true;
+    }
+
+    private MapBarricade FindBlockingBarricade(Vector3 toTarget, float range = 1.8f)
     {
         Vector3 direction = Vector3.ProjectOnPlane(toTarget, Vector3.up).normalized;
         Vector3 origin = transform.position + Vector3.up * 0.55f;
 
-        if (Physics.Raycast(origin, direction, out RaycastHit hit, 1.8f, ~0, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(origin, direction, out RaycastHit hit, range, ~0, QueryTriggerInteraction.Ignore))
         {
             MapBarricade barricade = hit.collider.GetComponentInParent<MapBarricade>();
 

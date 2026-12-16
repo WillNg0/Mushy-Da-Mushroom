@@ -83504,6 +83504,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1919129095}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1919129096}
   m_SourcePrefab: {fileID: 100100000, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
 --- !u!4 &1857636843 stripped
 Transform:
@@ -86404,6 +86407,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
+--- !u!114 &1919129096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22231693986b4a1098039f60a6665b86, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maximum: 100
+  rollCost: 25
+  sprintCostPerSecond: 20
+  minimumSprintStamina: 15
+  regenerationDelay: 1
+  regenerationPerSecond: 20
 --- !u!114 &1919129093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97049,6 +97070,74 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7801212328064516484, guid: b0e8d0eb68e9b1d4cbc290e4d10d9ddf, type: 3}
   m_PrefabInstance: {fileID: 8351775642518184481}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &213000020
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4413575960822327701, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
+      propertyPath: playerHealth
+      value:
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
+--- !u!1001 &213000021
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6794239218843888624, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
+      propertyPath: playerHealth
+      value:
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
+--- !u!1001 &213000022
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8662177277268475798, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: stamina
+      value:
+      objectReference: {fileID: 1919129096}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+--- !u!1001 &213000023
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 8662177277268475798, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: health
+      value:
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -97068,3 +97157,7 @@ SceneRoots:
   - {fileID: 213000011}
   - {fileID: 1958786673}
   - {fileID: 3571669193460435549}
+  - {fileID: 213000020}
+  - {fileID: 213000021}
+  - {fileID: 213000022}
+  - {fileID: 213000023}

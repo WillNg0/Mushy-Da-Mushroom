@@ -9,6 +9,11 @@ public sealed class AimCrosshair : MonoBehaviour
     [SerializeField] private Color outlineColor = new Color(0.04f, 0.04f, 0.04f, 0.95f);
     [SerializeField, Range(0f, 1f)] private float opacity = 1f;
 
+    [Header("Player Reference")]
+    [SerializeField] private PlayerMovement playerMovement;
+
+    private bool isVisible;
+
     private static readonly Vector2[] Directions = { Vector2.left, Vector2.right, Vector2.up, Vector2.down };
     private readonly Image[] outlines = new Image[4];
     private readonly Image[] marks = new Image[4];
@@ -25,6 +30,8 @@ public sealed class AimCrosshair : MonoBehaviour
             marks[i] = CreateBar("Crosshair mark");
         }
         ApplyStyle();
+
+        SetCrosshairVisible(false);
     }
 
     private void OnValidate()
@@ -38,6 +45,35 @@ public sealed class AimCrosshair : MonoBehaviour
         {
             ApplyStyle();
         }
+
+        bool shouldShow =
+            playerMovement != null &&
+            playerMovement.isActiveAndEnabled &&
+            playerMovement.IsAiming;
+
+        if (isVisible != shouldShow)
+        {
+            SetCrosshairVisible(shouldShow);
+        }
+    }
+
+    private void SetCrosshairVisible(bool visible)
+    {
+        isVisible = visible;
+
+        for (int i = 0; i < Directions.Length; ++i)
+        {
+            if (outlines[i] != null)
+                outlines[i].enabled = visible;
+
+            if (marks[i] != null)
+                marks[i].enabled = visible;
+        }
+    }
+
+    private void OnDisable()
+    {
+        SetCrosshairVisible(false);
     }
 
     private Image CreateBar(string objectName)

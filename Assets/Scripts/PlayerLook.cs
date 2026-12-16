@@ -7,7 +7,7 @@ public class PlayerLook : MonoBehaviour
     public Camera cam;
     [SerializeField] private Camera shootingCamera;
 
-    public Camera ActiveCamera => shootingCamera != null && shootingCamera.isActiveAndEnabled ? shootingCamera : cam;
+    public Camera ActiveCamera => cam;
 
     [SerializeField] private float distance = 5f;
     [SerializeField] private float height = 1.5f;
@@ -24,10 +24,21 @@ public class PlayerLook : MonoBehaviour
 
     [Header("Embedded Aim View")]
     [SerializeField, Tooltip("Horizontal and vertical offset relative to the aim camera. Positive X moves right.")]
-    private Vector2 shootingShoulderOffset = new Vector2(0.70f, 0.25f);
-    [SerializeField, Min(0.1f)] private float shootingDistance = 3.4f;
+    private Vector2 shootingShoulderOffset = new Vector2(0.85f, 0.25f);
+    [SerializeField, Min(0.1f)] private float shootingDistance = 1.8f;
     [SerializeField, Min(0.01f)] private float shootingOffsetSmoothTime = 0.18f;
-    [SerializeField, Range(1f, 179f)] private float shootingFieldOfView = 55f;
+    [SerializeField, Range(1f, 179f)] private float shootingFieldOfView = 40f;
+
+    [Header("ADS Transition")]
+
+    [SerializeField, Min(0.01f)]
+    private float adsTransitionTime = 0.25f;
+
+    [SerializeField, Range(1f, 179f)]
+    private float normalFieldOfView = 60f;
+
+    private bool isAiming;
+    private float adsBlend;
 
     private float yaw;
     private float pitch = 15f;
@@ -56,25 +67,18 @@ public class PlayerLook : MonoBehaviour
 
     public void SetShootingView(bool held)
     {
-        bool useEmbedded = held && isActiveAndEnabled && cam != null && shootingCamera != null
-            && shootingCamera != cam && shootingCamera.gameObject.activeInHierarchy;
-        if (cam == null || shootingCamera == null || shootingCamera == cam)
+        isAiming = held;
+
+        if (cam != null)
         {
-            return;
+            cam.enabled = true;
         }
 
-        if (cam.enabled == !useEmbedded && shootingCamera.enabled == useEmbedded)
+        if (shootingCamera != null &&
+            shootingCamera != cam)
         {
-            return;
+            shootingCamera.enabled = false;
         }
-
-        // Switch only the Camera components so Main Camera keeps its Audio Listener.
-        cam.enabled = !useEmbedded;
-        shootingCamera.enabled = useEmbedded;
-        startShootingTransition = useEmbedded;
-        Debug.Log(useEmbedded
-            ? "[Aim Camera] Switched to Mushy's embedded camera."
-            : "[Aim Camera] Restored Main Camera.", this);
     }
 
     private void OnDisable()
@@ -90,38 +94,58 @@ public class PlayerLook : MonoBehaviour
         Quaternion rotation =
             Quaternion.Euler(pitch, yaw, 0f);
 
-        // Orbit around a point above Mushy's feet
         Vector3 targetPosition =
             transform.position + Vector3.up * height;
 
-        Vector3 normalOffset = new Vector3(normalShoulderOffset.x, normalShoulderOffset.y, -distance);
-        Vector3 desiredPosition = targetPosition + rotation * normalOffset;
+        // Blend toward ADS or normal gameplay.
+        adsBlend = Mathf.MoveTowards(
+            adsBlend,
+            isAiming ? 1f : 0f,
+            Time.deltaTime / adsTransitionTime
+        );
+
+        // Smooth acceleration and deceleration.
+        float blend = Mathf.SmoothStep(
+            0f,
+            1f,
+            adsBlend
+        );
+
+        Vector3 normalOffset = new Vector3(
+            normalShoulderOffset.x,
+            normalShoulderOffset.y,
+            -distance
+        );
+
+        Vector3 aimOffset = new Vector3(
+            shootingShoulderOffset.x,
+            shootingShoulderOffset.y,
+            -shootingDistance
+        );
+
+        Vector3 blendedOffset = Vector3.Lerp(
+            normalOffset,
+            aimOffset,
+            blend
+        );
+
+        Vector3 desiredPosition =
+            targetPosition + rotation * blendedOffset;
 
         cam.transform.position = Vector3.Lerp(
             cam.transform.position,
             desiredPosition,
-            followSpeed * Time.deltaTime
+            1f - Mathf.Exp(-followSpeed * Time.deltaTime)
         );
 
         cam.transform.rotation = rotation;
 
-        if (shootingCamera != null && shootingCamera.isActiveAndEnabled)
-        {
-            if (startShootingTransition)
-            {
-                currentShootingOffset = Quaternion.Inverse(rotation) * (cam.transform.position - targetPosition);
-                shootingOffsetVelocity = Vector3.zero;
-                startShootingTransition = false;
-            }
+        cam.usePhysicalProperties = false;
 
-            Vector3 desiredShootingOffset = new Vector3(shootingShoulderOffset.x, shootingShoulderOffset.y, -shootingDistance);
-            currentShootingOffset = Vector3.SmoothDamp(
-                currentShootingOffset, desiredShootingOffset, ref shootingOffsetVelocity, shootingOffsetSmoothTime);
-
-            // The imported camera faces Mushy. Use the live look direction only while it renders gameplay.
-            shootingCamera.usePhysicalProperties = false;
-            shootingCamera.fieldOfView = shootingFieldOfView;
-            shootingCamera.transform.SetPositionAndRotation(targetPosition + rotation * currentShootingOffset, rotation);
-        }
+        cam.fieldOfView = Mathf.Lerp(
+            normalFieldOfView,
+            shootingFieldOfView,
+            blend
+        );
     }
 }

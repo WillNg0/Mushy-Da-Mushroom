@@ -5,11 +5,20 @@ using UnityEngine.AI;
 public class DamageGlowcapDropper : MonoBehaviour
 {
     public DamageGlowcap pickupPrefab;
+    public DamageGlowcap doublePointsPrefab;
+    [Range(0f, 1f)] public float doublePointsChance = .5f;
+    public DamageGlowcap fullHealPrefab;
+    [Range(0f, 1f)] public float fullHealChance = .25f;
+    public DamageGlowcap sporeBurstPrefab;
+    [Range(0f, 1f)] public float sporeBurstChance = .15f;
     [Min(1)] public int firstDropRound = 2;
-    [Min(1)] public int roundsBetweenDrops = 2;
-    [Min(0f)] public float dropCooldown = 45f;
-    [Range(0f, 1f)] public float normalChance = 0.04f;
-    [Range(0f, 1f)] public float pressureChance = 0.1f;
+    [Min(0)] public int roundsBetweenDrops = 0;
+    [Min(0f)] public float dropCooldown = 5f;
+    [Range(0f, 1f)] public float normalChance = 0.08f;
+    [Range(0f, 1f)] public float pressureChance = 0.18f;
+    [Range(0f, 1f)] public float chanceIncreasePerRound = .015f;
+    [Range(0f, 1f)] public float maximumNormalChance = .25f;
+    [Range(0f, 1f)] public float maximumPressureChance = .4f;
     [Range(0f, 1f)] public float lowHealthThreshold = 0.4f;
     [Min(1)] public int nearbyEnemyThreshold = 3;
     [Min(1f)] public float pressureRadius = 8f;
@@ -45,19 +54,26 @@ public class DamageGlowcapDropper : MonoBehaviour
         forceNextDrop = true;
     }
 
+    public float GetDropChance(int round, bool underPressure)
+    {
+        if (round < firstDropRound) return 0f;
+        float startingChance = underPressure ? pressureChance : normalChance;
+        float limit = underPressure ? maximumPressureChance : maximumNormalChance;
+        return Mathf.Min(limit, startingChance + (round - firstDropRound) * chanceIncreasePerRound);
+    }
+
     private void OnEnemyKilled(Health enemy, EnemyAreaSpawner.EnemyType type)
     {
         if (pickupPrefab == null || rounds.IsClearingEnemies || rounds.State != RoundManager.RoundState.Active
             || rounds.Player == null || rounds.Player.IsDead || rounds.Round < Mathf.Max(firstDropRound, nextDropRound)
-            || Time.time < nextDropAt || rounds.EnemiesRemaining < minimumEnemiesRemaining
-            || WaitingPickup != null || upgrades.BoostActive)
+            || Time.time < nextDropAt || rounds.EnemiesRemaining < minimumEnemiesRemaining)
         {
             return;
         }
 
         bool lowHealth = rounds.Player.CurrentHealth <= rounds.Player.maxHealth * lowHealthThreshold;
         bool surrounded = rounds.CountNearbyEnemies(pressureRadius) >= nearbyEnemyThreshold;
-        if (!forceNextDrop && Random.value >= (lowHealth || surrounded ? pressureChance : normalChance))
+        if (!forceNextDrop && Random.value >= GetDropChance(rounds.Round, lowHealth || surrounded))
         {
             return;
         }
@@ -67,7 +83,10 @@ public class DamageGlowcapDropper : MonoBehaviour
             return;
         }
 
-        WaitingPickup = Instantiate(pickupPrefab, position, Quaternion.identity, transform);
+        DamageGlowcap selected = doublePointsPrefab != null && Random.value < doublePointsChance ? doublePointsPrefab : pickupPrefab;
+        if (fullHealPrefab != null && Random.value < fullHealChance) selected = fullHealPrefab;
+        if (sporeBurstPrefab != null && Random.value < sporeBurstChance) selected = sporeBurstPrefab;
+        WaitingPickup = Instantiate(selected, position, Quaternion.identity, transform);
         WaitingPickup.Initialize(rounds.Player, upgrades);
         forceNextDrop = false;
         nextDropRound = rounds.Round + roundsBetweenDrops;

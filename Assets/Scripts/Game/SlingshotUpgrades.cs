@@ -26,10 +26,11 @@ public class SlingshotUpgrades : MonoBehaviour
     };
 
     [Min(1f)] public float boostMultiplier = 2f;
-    [Min(1f)] public float boostDuration = 12f;
+    [Min(1f)] public float boostDuration = 8f;
 
     public float BoostSecondsLeft { get; private set; }
     public bool BoostActive => BoostSecondsLeft > 0f;
+    public float ActiveBoostMultiplier => BoostActive ? stackedMultiplier : 1f;
     public event Action BoostStarted;
 
     public int Tier { get; private set; }
@@ -41,6 +42,7 @@ public class SlingshotUpgrades : MonoBehaviour
 
     private PointsBank pointsBank;
     private RoundManager rounds;
+    private float stackedMultiplier = 1f;
 
     private void Awake()
     {
@@ -65,11 +67,12 @@ public class SlingshotUpgrades : MonoBehaviour
 
     public bool TryActivateDamageBoost()
     {
-        if (BoostActive || rounds == null || rounds.Player == null || rounds.Player.IsDead)
+        if (rounds == null || rounds.Player == null || rounds.Player.IsDead)
         {
             return false;
         }
 
+        stackedMultiplier = BoostActive ? Mathf.Min(stackedMultiplier * boostMultiplier, float.MaxValue) : boostMultiplier;
         BoostSecondsLeft = boostDuration;
         BoostStarted?.Invoke();
         return true;
@@ -90,6 +93,6 @@ public class SlingshotUpgrades : MonoBehaviour
     public int GetShotDamage(int baseDamage)
     {
         int shotDamage = Tier == 0 ? baseDamage : CurrentDamage;
-        return BoostActive ? Mathf.RoundToInt(shotDamage * boostMultiplier) : shotDamage;
+        return (int)Math.Min(int.MaxValue, Math.Round((double)shotDamage * ActiveBoostMultiplier));
     }
 }

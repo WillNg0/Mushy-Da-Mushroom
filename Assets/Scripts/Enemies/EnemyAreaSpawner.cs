@@ -38,6 +38,7 @@ public class EnemyAreaSpawner : MonoBehaviour
     }
 
     private PointsBank pointsBank;
+    private RoundManager rounds;
 
     private readonly List<SpawnedEnemy> livingEnemies = new List<SpawnedEnemy>();
     private readonly List<int> candidates = new List<int>();
@@ -45,6 +46,7 @@ public class EnemyAreaSpawner : MonoBehaviour
     private void Awake()
     {
         pointsBank = FindAnyObjectByType<PointsBank>();
+        rounds = FindAnyObjectByType<RoundManager>();
         IsConfigured = player != null && enemyContainer != null && spawnPoints != null && spawnPoints.Length > 0
             && enemyTypes != null && enemyTypes.Length > 0;
         if (!IsConfigured)
@@ -264,9 +266,9 @@ public class EnemyAreaSpawner : MonoBehaviour
 
     private void OnEnemyDamaged(Health source)
     {
-        if (pointsBank != null)
+        if (pointsBank != null && (rounds == null || !rounds.IsSporeBurstActive))
         {
-            pointsBank.Add(HitPoints);
+            pointsBank.AddCombatReward(HitPoints);
         }
     }
 
@@ -281,7 +283,7 @@ public class EnemyAreaSpawner : MonoBehaviour
             livingEnemies.Remove(enemy);
             if (pointsBank != null)
             {
-                pointsBank.Add(enemy.type.killPoints);
+                pointsBank.AddCombatReward(enemy.type.killPoints);
             }
         }
     }

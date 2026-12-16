@@ -10436,6 +10436,114 @@ MonoBehaviour:
   color: {r: 1, g: 1, b: 1, a: 1}
   outlineColor: {r: 0.04, g: 0.04, b: 0.04, a: 0.95}
   opacity: 1
+--- !u!1001 &213000020
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4413575960822327701, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
+      propertyPath: playerHealth
+      value: 
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
+--- !u!1001 &213000021
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6794239218843888624, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
+      propertyPath: playerHealth
+      value: 
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
+--- !u!1001 &213000022
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1525952126782036927, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291882988
+      objectReference: {fileID: 0}
+    - target: {fileID: 1525952126782036927, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291293183
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4036937938906693617, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8662177277268475798, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+      propertyPath: stamina
+      value: 
+      objectReference: {fileID: 1919129096}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
+--- !u!1001 &213000023
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1525952126782036927, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291882988
+      objectReference: {fileID: 0}
+    - target: {fileID: 1525952126782036927, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291293183
+      objectReference: {fileID: 0}
+    - target: {fileID: 2064872594766095758, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4036937938906693617, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 8662177277268475798, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
+      propertyPath: health
+      value: 
+      objectReference: {fileID: 1919129092}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
 --- !u!1 &213848968
 GameObject:
   m_ObjectHideFlags: 0
@@ -86388,8 +86496,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   walkSpeed: 5
   runSpeed: 8
+  crouchSpeed: 2
   gravity: -9.8
   jumpHeight: 0.67
+  rollSpeed: 8
+  rollDuration: 0.64
+  rollAnimator: {fileID: 0}
+  rollSpeedCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.3
+      value: 1.25
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.7
+      value: 0.85
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.9
+      value: 0.45
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   acceleration: 12
   characterVisual: {fileID: 924282228}
   rotationSpeed: 540
@@ -86407,24 +86570,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
---- !u!114 &1919129096
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1919129077}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22231693986b4a1098039f60a6665b86, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
-  maximum: 100
-  rollCost: 25
-  sprintCostPerSecond: 20
-  minimumSprintStamina: 15
-  regenerationDelay: 1
-  regenerationPerSecond: 20
 --- !u!114 &1919129093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86476,6 +86621,24 @@ MonoBehaviour:
   shotCooldown: 0.35
   seedSpeed: 20
   aimRange: 45
+--- !u!114 &1919129096
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22231693986b4a1098039f60a6665b86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maximum: 100
+  rollCost: 25
+  sprintCostPerSecond: 20
+  minimumSprintStamina: 15
+  regenerationDelay: 1
+  regenerationPerSecond: 20
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0
@@ -87406,6 +87569,7 @@ GameObject:
   - component: {fileID: 1958786674}
   - component: {fileID: 1958786675}
   - component: {fileID: 1958786676}
+  - component: {fileID: 1958786677}
   m_Layer: 0
   m_Name: Game Director
   m_TagString: Untagged
@@ -87530,6 +87694,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 877b5cb9fea1d1443a27d3ec694588d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PointsBank
+  doublePointsDuration: 12
 --- !u!114 &1958786675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87551,7 +87716,7 @@ MonoBehaviour:
   - damage: 65
     cost: 1600
   boostMultiplier: 2
-  boostDuration: 12
+  boostDuration: 8
 --- !u!114 &1958786676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87565,15 +87730,106 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamageGlowcapDropper
   pickupPrefab: {fileID: 5350056975280237507, guid: e67e00e2e3f6194478fab7043a4ba4bf, type: 3}
+  doublePointsPrefab: {fileID: 955288027339839943, guid: 1ad75950cd18239458a54d498977e65a, type: 3}
+  doublePointsChance: 0.5
+  fullHealPrefab: {fileID: 3236405312909562426, guid: 26ea4acaf90fb1f40988fecf8ca6a7c7, type: 3}
+  fullHealChance: 0.25
+  sporeBurstPrefab: {fileID: 4551850615967980951, guid: c6de2b54c74f2f346898567d38424ae5, type: 3}
+  sporeBurstChance: 0.15
   firstDropRound: 2
-  roundsBetweenDrops: 2
-  dropCooldown: 45
-  normalChance: 0.04
-  pressureChance: 0.1
+  roundsBetweenDrops: 0
+  dropCooldown: 5
+  normalChance: 0.08
+  pressureChance: 0.18
+  chanceIncreasePerRound: 0.015
+  maximumNormalChance: 0.25
+  maximumPressureChance: 0.4
   lowHealthThreshold: 0.4
   nearbyEnemyThreshold: 3
   pressureRadius: 8
   minimumEnemiesRemaining: 3
+--- !u!114 &1958786677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee76193da38fa7e4bac7579ec543d511, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DemoModeSettings
+  firstRoundDelay: 1
+  breakDuration: 1
+  enemiesPerRound: 4
+  maximumAlive: 4
+  additionalEnemiesPerRound: 0
+  additionalAlivePerRound: 0
+  aliveLimit: 6
+  spawnPace: 0.3
+  spawnPaceReduction: 0.02
+  minimumSpawnPace: 0.2
+  healthIncreasePerRound: 0.05
+  speedIncreasePerRound: 0.02
+  maximumSpeedMultiplier: 1.2
+  specialRounds:
+  - title: Swarm
+    fallbackTitle: Slime Swarm
+    firstRound: 3
+    repeatEvery: 6
+    enemies:
+    - {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    fallbackEnemies:
+    - {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    requireHomeAreaOpen: 1
+    preferHomeArea: 0
+    countMultiplier: 1.5
+    countLimit: 10
+    aliveLimit: 6
+    spawnPace: 0.2
+    healthGrowthMultiplier: 0.35
+    completionPoints: 300
+  - title: Stone
+    fallbackTitle: 
+    firstRound: 6
+    repeatEvery: 6
+    enemies:
+    - {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    - {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    fallbackEnemies: []
+    requireHomeAreaOpen: 0
+    preferHomeArea: 1
+    countMultiplier: 0.75
+    countLimit: 5
+    aliveLimit: 3
+    spawnPace: 0.35
+    healthGrowthMultiplier: 0.65
+    completionPoints: 300
+  tiers:
+  - damage: 35
+    cost: 150
+  - damage: 55
+    cost: 300
+  - damage: 85
+    cost: 500
+  groveGates:
+  - {fileID: 7782638160760634907}
+  riseGates:
+  - {fileID: 5027365878340719743}
+  - {fileID: 5681762707332598521}
+  - {fileID: 6970153238113659242}
+  groveCost: 150
+  riseCost: 300
+  firstDropRound: 1
+  minimumEnemiesRemaining: 0
+  roundsBetweenDrops: 0
+  dropCooldown: 3
+  normalChance: 0.25
+  pressureChance: 0.4
+  chanceIncreasePerRound: 0.03
+  maximumNormalChance: 0.45
+  maximumPressureChance: 0.6
 --- !u!1 &1964786087
 GameObject:
   m_ObjectHideFlags: 0
@@ -96463,6 +96719,12 @@ PrefabInstance:
       propertyPath: m_Name
       value: Mushroom Upgrade Station
       objectReference: {fileID: 0}
+    - target: {fileID: 5481066710199514688, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
+      propertyPath: m_Text
+      value: 'SLINGSHOT UPGRADES
+
+        [E] 30 damage - 400 points'
+      objectReference: {fileID: 0}
     - target: {fileID: 6211917308435413464, guid: 1ada5e50b5fea804595f754bc2a3288a, type: 3}
       propertyPath: m_LocalPosition.x
       value: -28
@@ -96593,6 +96855,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4070059292206424786, guid: d1f13514524a34343966b694a50c8d78, type: 3}
   m_PrefabInstance: {fileID: 5027365878340719741}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5027365878340719743 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8960571944823880969, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+  m_PrefabInstance: {fileID: 5027365878340719741}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc9b71e0127bf741a6f9dcac3b6eee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapGate
 --- !u!1001 &5681762707332598519
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -96678,6 +96951,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2755593120454388693, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
   m_PrefabInstance: {fileID: 5681762707332598519}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5681762707332598521 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8457565530321171531, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+  m_PrefabInstance: {fileID: 5681762707332598519}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbc9b71e0127bf741a6f9dcac3b6eee3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapGate
 --- !u!1001 &6970153238113659240
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97070,74 +97354,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7801212328064516484, guid: b0e8d0eb68e9b1d4cbc290e4d10d9ddf, type: 3}
   m_PrefabInstance: {fileID: 8351775642518184481}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &213000020
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4413575960822327701, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
-      propertyPath: playerHealth
-      value:
-      objectReference: {fileID: 1919129092}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 7cd5539a1db4a490f9b0a4295890743f, type: 3}
---- !u!1001 &213000021
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 6794239218843888624, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
-      propertyPath: playerHealth
-      value:
-      objectReference: {fileID: 1919129092}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 39a7fd84e2c944a23ad1017379ec3064, type: 3}
---- !u!1001 &213000022
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8662177277268475798, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
-      propertyPath: stamina
-      value:
-      objectReference: {fileID: 1919129096}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1bb7d4232cadc41429ebc840343a0b66, type: 3}
---- !u!1001 &213000023
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 8662177277268475798, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
-      propertyPath: health
-      value:
-      objectReference: {fileID: 1919129092}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: fd244d90b77f4625b6eaeffb3c43fdff, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

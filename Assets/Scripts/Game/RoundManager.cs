@@ -92,6 +92,7 @@ public class RoundManager : MonoBehaviour
     }
 
     public bool IsClearingEnemies { get; private set; }
+    public bool IsSporeBurstActive { get; private set; }
     public int Round { get; private set; }
     public RoundState State { get; private set; } = RoundState.Intermission;
     public float BreakTimeLeft => Mathf.Max(0f, breakEndsAt - Time.time);
@@ -406,6 +407,20 @@ public class RoundManager : MonoBehaviour
             }
         }
         return count;
+    }
+
+    public void SporeBurst()
+    {
+        bool wasBursting = IsSporeBurstActive;
+        IsSporeBurstActive = true;
+        try
+        {
+            KillAllEnemies();
+        }
+        finally
+        {
+            IsSporeBurstActive = wasBursting;
+        }
     }
 
     public void KillAllEnemies()

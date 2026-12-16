@@ -9,18 +9,19 @@ public class DemoModeSettings : MonoBehaviour
     [Header("Rounds")]
     public float firstRoundDelay = 1f;
     public float breakDuration = 1f;
-    public int enemiesPerRound = 4;
-    public int maximumAlive = 4;
+    public int enemiesPerRound = 6;
+    public int maximumAlive = 6;
     public int additionalEnemiesPerRound;
     public int additionalAlivePerRound;
-    public int aliveLimit = 6;
-    public float spawnPace = .3f;
-    public float spawnPaceReduction = .02f;
-    public float minimumSpawnPace = .2f;
+    public int aliveLimit = 8;
+    public float spawnPace = .18f;
+    public float spawnPaceReduction = .01f;
+    public float minimumSpawnPace = .12f;
     public float healthIncreasePerRound = .05f;
     public float speedIncreasePerRound = .02f;
     public float maximumSpeedMultiplier = 1.2f;
     public RoundManager.SpecialRound[] specialRounds;
+    public EnemyAreaSpawner.EnemyType[] enemyRoster;
 
     [Header("Upgrades")]
     public SlingshotUpgrades.UpgradeTier[] tiers =
@@ -75,6 +76,7 @@ public class DemoModeSettings : MonoBehaviour
         rounds.speedIncreasePerRound = speedIncreasePerRound;
         rounds.maximumSpeedMultiplier = maximumSpeedMultiplier;
         rounds.specialRounds = specialRounds;
+        rounds.enemyRoster = enemyRoster;
         GetComponent<SlingshotUpgrades>().tiers = tiers;
 
         foreach (MapGate gate in groveGates) gate.cost = groveCost;

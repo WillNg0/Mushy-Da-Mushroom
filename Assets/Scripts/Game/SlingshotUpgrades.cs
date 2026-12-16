@@ -25,6 +25,10 @@ public class SlingshotUpgrades : MonoBehaviour
         new UpgradeTier(65, 1600)
     };
 
+    [Header("Further upgrades")]
+    [Min(1.01f)] public float damageGrowthMultiplier = 1.25f;
+    [Min(1.01f)] public float priceGrowthMultiplier = 1.5f;
+
     [Min(1f)] public float boostMultiplier = 2f;
     [Min(1f)] public float boostDuration = 8f;
 
@@ -34,15 +38,36 @@ public class SlingshotUpgrades : MonoBehaviour
     public event Action BoostStarted;
 
     public int Tier { get; private set; }
-    public bool FullyUpgraded => Tier >= tiers.Length;
-    public int CurrentDamage => Tier == 0 ? startingDamage : tiers[Tier - 1].damage;
-    public int NextCost => FullyUpgraded ? 0 : tiers[Tier].cost;
-    public int NextDamage => FullyUpgraded ? CurrentDamage : tiers[Tier].damage;
+    public bool FullyUpgraded => CurrentDamage == int.MaxValue;
+    public int CurrentDamage => GetTierDamage(Tier);
+    public int NextCost => GetTierCost(Tier + 1);
+    public int NextDamage => GetTierDamage(Tier + 1);
     public event Action Changed;
 
     private PointsBank pointsBank;
     private RoundManager rounds;
     private float stackedMultiplier = 1f;
+
+    private int GetTierDamage(int tier)
+    {
+        if (tier == 0) return startingDamage;
+        if (tier <= tiers.Length) return tiers[tier - 1].damage;
+        int lastDamage = tiers.Length > 0 ? tiers[tiers.Length - 1].damage : startingDamage;
+        return ScaleUpgrade(lastDamage, damageGrowthMultiplier, tier - tiers.Length);
+    }
+
+    private int GetTierCost(int tier)
+    {
+        if (tier <= tiers.Length) return tiers[tier - 1].cost;
+        int lastCost = tiers.Length > 0 ? tiers[tiers.Length - 1].cost : 400;
+        int steps = tiers.Length > 0 ? tier - tiers.Length : tier - 1;
+        return ScaleUpgrade(lastCost, priceGrowthMultiplier, steps);
+    }
+
+    private static int ScaleUpgrade(int value, float multiplier, int steps)
+    {
+        return (int)Math.Min(int.MaxValue, Math.Ceiling(Math.Max(1, value) * Math.Pow(Math.Max(1.01f, multiplier), steps)));
+    }
 
     private void Awake()
     {

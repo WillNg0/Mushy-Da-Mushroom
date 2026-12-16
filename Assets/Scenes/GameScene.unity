@@ -86924,6 +86924,7 @@ MonoBehaviour:
   minLaunchSpeed: 5
   maxLaunchSpeed: 30
   maxChargeTime: 1.5
+  fullChargeDamageMultiplier: 2
 --- !u!114 &1919129096
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87928,12 +87929,12 @@ MonoBehaviour:
   startingRound: 1
   enemiesPerRound: 6
   maximumAlive: 6
-  spawnPace: 0.75
+  spawnPace: 0.4
   additionalEnemiesPerRound: 1
   additionalAlivePerRound: 1
   aliveLimit: 14
-  spawnPaceReduction: 0.05
-  minimumSpawnPace: 0.4
+  spawnPaceReduction: 0.025
+  minimumSpawnPace: 0.2
   healthIncreasePerRound: 0.15
   speedIncreasePerRound: 0.03
   maximumSpeedMultiplier: 1.3
@@ -87946,8 +87947,6 @@ MonoBehaviour:
     - {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
     fallbackEnemies:
     - {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
-    requireHomeAreaOpen: 1
-    preferHomeArea: 0
     countMultiplier: 1.2
     countLimit: 18
     aliveLimit: 8
@@ -87962,14 +87961,38 @@ MonoBehaviour:
     - {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
     - {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
     fallbackEnemies: []
-    requireHomeAreaOpen: 0
-    preferHomeArea: 1
     countMultiplier: 0.33333334
     countLimit: 8
     aliveLimit: 4
     spawnPace: 0.6
     healthGrowthMultiplier: 0.65
     completionPoints: 300
+  enemyRoster:
+  - prefab: {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    weight: 1
+    firstRound: 1
+    maximumAlive: 6
+    killPoints: 60
+  - prefab: {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    weight: 1
+    firstRound: 3
+    maximumAlive: 3
+    killPoints: 60
+  - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
+    weight: 1
+    firstRound: 6
+    maximumAlive: 3
+    killPoints: 70
+  - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    weight: 1
+    firstRound: 8
+    maximumAlive: 2
+    killPoints: 100
+  - prefab: {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    weight: 1
+    firstRound: 10
+    maximumAlive: 2
+    killPoints: 200
 --- !u!4 &1958786673
 Transform:
   m_ObjectHideFlags: 0
@@ -88018,6 +88041,8 @@ MonoBehaviour:
     cost: 900
   - damage: 65
     cost: 1600
+  damageGrowthMultiplier: 1.25
+  priceGrowthMultiplier: 1.5
   boostMultiplier: 2
   boostDuration: 8
 --- !u!114 &1958786676
@@ -88036,7 +88061,7 @@ MonoBehaviour:
   doublePointsPrefab: {fileID: 955288027339839943, guid: 1ad75950cd18239458a54d498977e65a, type: 3}
   doublePointsChance: 0.5
   fullHealPrefab: {fileID: 3236405312909562426, guid: 26ea4acaf90fb1f40988fecf8ca6a7c7, type: 3}
-  fullHealChance: 0.25
+  fullHealChance: 0.3
   sporeBurstPrefab: {fileID: 4551850615967980951, guid: c6de2b54c74f2f346898567d38424ae5, type: 3}
   sporeBurstChance: 0.15
   firstDropRound: 2
@@ -88065,29 +88090,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DemoModeSettings
   firstRoundDelay: 1
   breakDuration: 1
-  enemiesPerRound: 4
-  maximumAlive: 4
+  enemiesPerRound: 6
+  maximumAlive: 6
   additionalEnemiesPerRound: 0
   additionalAlivePerRound: 0
-  aliveLimit: 6
-  spawnPace: 0.3
-  spawnPaceReduction: 0.02
-  minimumSpawnPace: 0.2
+  aliveLimit: 8
+  spawnPace: 0.18
+  spawnPaceReduction: 0.01
+  minimumSpawnPace: 0.12
   healthIncreasePerRound: 0.05
   speedIncreasePerRound: 0.02
   maximumSpeedMultiplier: 1.2
   specialRounds:
   - title: Swarm
     fallbackTitle: Slime Swarm
-    firstRound: 3
+    firstRound: 5
     repeatEvery: 6
     enemies:
     - {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
     fallbackEnemies:
     - {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
-    requireHomeAreaOpen: 1
-    preferHomeArea: 0
-    countMultiplier: 1.5
+    countMultiplier: 1
     countLimit: 10
     aliveLimit: 6
     spawnPace: 0.2
@@ -88101,14 +88124,38 @@ MonoBehaviour:
     - {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
     - {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
     fallbackEnemies: []
-    requireHomeAreaOpen: 0
-    preferHomeArea: 1
-    countMultiplier: 0.75
+    countMultiplier: 0.5
     countLimit: 5
     aliveLimit: 3
     spawnPace: 0.35
     healthGrowthMultiplier: 0.65
     completionPoints: 300
+  enemyRoster:
+  - prefab: {fileID: 4950903851700887949, guid: 71d52cab05118484a9d0bf83bf118ef6, type: 3}
+    weight: 1
+    firstRound: 1
+    maximumAlive: 6
+    killPoints: 60
+  - prefab: {fileID: 6819274826598353939, guid: b712b9efab643044eac76d4be9b035ea, type: 3}
+    weight: 1
+    firstRound: 2
+    maximumAlive: 3
+    killPoints: 60
+  - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
+    weight: 1
+    firstRound: 3
+    maximumAlive: 3
+    killPoints: 70
+  - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
+    weight: 1
+    firstRound: 4
+    maximumAlive: 2
+    killPoints: 100
+  - prefab: {fileID: 5305894738277236151, guid: 6c518f3f49728474881b8f78066844ba, type: 3}
+    weight: 1
+    firstRound: 6
+    maximumAlive: 1
+    killPoints: 200
   tiers:
   - damage: 35
     cost: 150

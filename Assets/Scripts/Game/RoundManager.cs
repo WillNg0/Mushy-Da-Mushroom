@@ -19,8 +19,6 @@ public class RoundManager : MonoBehaviour
         [Min(1)] public int repeatEvery = 10;
         public GameObject[] enemies;
         public GameObject[] fallbackEnemies;
-        public bool requireHomeAreaOpen;
-        public bool preferHomeArea;
         [Min(0.1f)] public float countMultiplier = 1f;
         [Min(1)] public int countLimit = 18;
         [Min(1)] public int aliveLimit = 8;
@@ -38,20 +36,23 @@ public class RoundManager : MonoBehaviour
     [Header("Round size")]
     [Min(1)] public int enemiesPerRound = 6;
     [Min(1)] public int maximumAlive = 6;
-    [Min(0.1f)] public float spawnPace = 0.75f;
+    [Min(0.1f)] public float spawnPace = 0.4f;
 
     [Header("Difficulty per round")]
     [Min(0)] public int additionalEnemiesPerRound = 1;
     [Min(0)] public int additionalAlivePerRound = 1;
     [Min(1)] public int aliveLimit = 14;
-    [Min(0f)] public float spawnPaceReduction = 0.05f;
-    [Min(0.1f)] public float minimumSpawnPace = 0.4f;
+    [Min(0f)] public float spawnPaceReduction = 0.025f;
+    [Min(0.1f)] public float minimumSpawnPace = 0.2f;
     [Min(0f)] public float healthIncreasePerRound = 0.15f;
     [Min(0f)] public float speedIncreasePerRound = 0.03f;
     [Min(1f)] public float maximumSpeedMultiplier = 1.3f;
 
     [Header("Special rounds")]
     public SpecialRound[] specialRounds = new SpecialRound[0];
+
+    [Header("Enemy round unlocks")]
+    public EnemyAreaSpawner.EnemyType[] enemyRoster = new EnemyAreaSpawner.EnemyType[0];
 
     public SpecialRound CurrentSpecialRound { get; private set; }
     public string SpecialRoundTitle { get; private set; }
@@ -110,6 +111,10 @@ public class RoundManager : MonoBehaviour
     private readonly Dictionary<Health, EnemyAreaSpawner.EnemyType> livingEnemies =
         new Dictionary<Health, EnemyAreaSpawner.EnemyType>();
     private readonly List<Health> missingEnemies = new List<Health>();
+    private readonly List<EnemyAreaSpawner.EnemyType> allEnemyTypes = new List<EnemyAreaSpawner.EnemyType>();
+    private readonly List<EnemyAreaSpawner.EnemyType> spawnBag = new List<EnemyAreaSpawner.EnemyType>();
+    private readonly List<EnemyAreaSpawner.EnemyType> spawnCandidates = new List<EnemyAreaSpawner.EnemyType>();
+    private readonly HashSet<GameObject> introducedEnemies = new HashSet<GameObject>();
     private int enemiesToSpawn;
     private float breakEndsAt;
     private float nextSpawnAt;
@@ -139,6 +144,16 @@ public class RoundManager : MonoBehaviour
             return;
         }
 
+        if (enemyRoster.Length > 0)
+        {
+            foreach (EnemyAreaSpawner.EnemyType type in enemyRoster) AddEnemyType(type);
+        }
+        else
+        {
+            foreach (EnemyAreaSpawner area in spawners)
+                foreach (EnemyAreaSpawner.EnemyType type in area.enemyTypes) AddEnemyType(type);
+        }
+
         Round = startingRound - 1;
         BeginBreak(firstRoundDelay);
     }
@@ -166,7 +181,7 @@ public class RoundManager : MonoBehaviour
 
         if (enemiesToSpawn > 0 && livingEnemies.Count < CurrentAliveLimit && Time.time >= nextSpawnAt)
         {
-            nextSpawnAt = Time.time + (TrySpawnOne() ? CurrentSpawnPace : 0.5f);
+            nextSpawnAt = Time.time + (TrySpawnOne() ? CurrentSpawnPace : 0.15f);
         }
 
         if (enemiesToSpawn == 0 && livingEnemies.Count == 0)
@@ -179,6 +194,8 @@ public class RoundManager : MonoBehaviour
     {
         Round++;
         ConfigureSpecialRound();
+        spawnBag.Clear();
+        if (!IsSpecialRound) RefillSpawnBag();
         enemiesToSpawn = CurrentRoundSize;
         State = RoundState.Active;
         nextSpawnAt = Time.time;
@@ -203,32 +220,81 @@ public class RoundManager : MonoBehaviour
 
     private bool TrySpawnOne()
     {
+        if (enemiesToSpawn <= 0 || livingEnemies.Count >= CurrentAliveLimit) return false;
         if (IsSpecialRound)
         {
             return TrySpawnSpecialEnemy();
         }
-        eligibleSpawners.Clear();
-        foreach (EnemyAreaSpawner spawner in spawners)
+        if (spawnBag.Count == 0) RefillSpawnBag();
+        CollectSpawnCandidates();
+        if (spawnCandidates.Count == 0)
         {
-            if (spawner != null && spawner.HasEligibleType(Round))
+            RefillSpawnBag();
+            CollectSpawnCandidates();
+        }
+        while (spawnCandidates.Count > 0)
+        {
+            List<EnemyAreaSpawner.EnemyType> newTypes = spawnCandidates.FindAll(type => !introducedEnemies.Contains(type.prefab));
+            EnemyAreaSpawner.EnemyType selected = PickWeightedType(newTypes.Count > 0 ? newTypes : spawnCandidates);
+            if (TrySpawnTypeInOpenArea(selected)) return true;
+            spawnCandidates.Remove(selected);
+        }
+        return false;
+    }
+
+    private void AddEnemyType(EnemyAreaSpawner.EnemyType type)
+    {
+        if (type != null && type.prefab != null && type.weight > 0f
+            && !allEnemyTypes.Exists(existing => existing.prefab == type.prefab)) allEnemyTypes.Add(type);
+    }
+
+    private void RefillSpawnBag()
+    {
+        foreach (EnemyAreaSpawner.EnemyType type in allEnemyTypes)
+        {
+            if (type.firstRound <= Round && !spawnBag.Contains(type)) spawnBag.Add(type);
+        }
+    }
+
+    private void CollectSpawnCandidates()
+    {
+        spawnCandidates.Clear();
+        foreach (EnemyAreaSpawner.EnemyType type in spawnBag)
+        {
+            if (type.firstRound > Round) continue;
+            CollectSpawnAreas(type);
+            if (eligibleSpawners.Count > 0) spawnCandidates.Add(type);
+        }
+    }
+
+    private EnemyAreaSpawner.EnemyType PickWeightedType(List<EnemyAreaSpawner.EnemyType> types)
+    {
+        float total = 0f;
+        foreach (EnemyAreaSpawner.EnemyType type in types) total += type.weight;
+        float roll = UnityEngine.Random.value * total;
+        foreach (EnemyAreaSpawner.EnemyType type in types)
+        {
+            roll -= type.weight;
+            if (roll <= 0f) return type;
+        }
+        return types[types.Count - 1];
+    }
+
+    private bool TrySpawnTypeInOpenArea(EnemyAreaSpawner.EnemyType type)
+    {
+        CollectSpawnAreas(type);
+        if (eligibleSpawners.Count == 0) return false;
+        int start = UnityEngine.Random.Range(0, eligibleSpawners.Count);
+        for (int i = 0; i < eligibleSpawners.Count; i++)
+        {
+            EnemyAreaSpawner area = eligibleSpawners[(start + i) % eligibleSpawners.Count];
+            if (area.TrySpawnType(type, out Health enemy, HealthMultiplier, SpeedMultiplier))
             {
-                eligibleSpawners.Add(spawner);
+                TrackEnemy(enemy, type);
+                return true;
             }
         }
-
-        if (eligibleSpawners.Count == 0)
-        {
-            return false;
-        }
-
-        EnemyAreaSpawner area = eligibleSpawners[UnityEngine.Random.Range(0, eligibleSpawners.Count)];
-        if (!area.TrySpawnEnemy(Round, out Health enemy, out EnemyAreaSpawner.EnemyType type, HealthMultiplier, SpeedMultiplier))
-        {
-            return false;
-        }
-
-        TrackEnemy(enemy, type);
-        return true;
+        return false;
     }
 
     public SpecialRound GetSpecialRound(int round)
@@ -251,115 +317,60 @@ public class RoundManager : MonoBehaviour
         specialTypes.Clear();
         if (!IsSpecialRound) return;
 
-        GameObject[] prefabs = CurrentSpecialRound.enemies;
-        bool homeOpen = false;
-        foreach (EnemyAreaSpawner area in spawners)
-        {
-            if (area == null || !area.IsOpen) continue;
-            foreach (EnemyAreaSpawner.EnemyType type in area.enemyTypes)
-            {
-                if (Array.IndexOf(prefabs, type.prefab) >= 0) homeOpen = true;
-            }
-        }
-
-        bool useFallback = CurrentSpecialRound.requireHomeAreaOpen && !homeOpen;
-        if (useFallback) prefabs = CurrentSpecialRound.fallbackEnemies;
-        SpecialRoundTitle = useFallback ? CurrentSpecialRound.fallbackTitle : CurrentSpecialRound.title;
-        foreach (EnemyAreaSpawner area in spawners)
-        {
-            if (area == null) continue;
-            foreach (EnemyAreaSpawner.EnemyType type in area.enemyTypes)
-            {
-                if (type.prefab != null && type.weight > 0f && Array.IndexOf(prefabs, type.prefab) >= 0
-                    && !specialTypes.Exists(existing => existing.prefab == type.prefab))
-                {
-                    specialTypes.Add(type);
-                }
-            }
-        }
-
+        CollectSpecialTypes(CurrentSpecialRound.enemies);
+        SpecialRoundTitle = CurrentSpecialRound.title;
         if (specialTypes.Count == 0)
         {
-            Debug.LogWarning("No configured enemies for " + SpecialRoundTitle + "; using an ordinary round.", this);
+            CollectSpecialTypes(CurrentSpecialRound.fallbackEnemies);
+            SpecialRoundTitle = CurrentSpecialRound.fallbackTitle;
+        }
+        if (specialTypes.Count == 0)
+        {
+            Debug.LogWarning("No unlocked enemies for this special round; using an ordinary round.", this);
             CurrentSpecialRound = null;
             SpecialRoundTitle = "";
         }
     }
 
-    private void CollectSpecialAreas(EnemyAreaSpawner.EnemyType type)
+    private void CollectSpecialTypes(GameObject[] prefabs)
     {
-        eligibleSpawners.Clear();
-        bool homeOpen = false;
-        if (CurrentSpecialRound.preferHomeArea)
+        if (prefabs == null) return;
+        foreach (EnemyAreaSpawner.EnemyType type in allEnemyTypes)
         {
-            foreach (EnemyAreaSpawner area in spawners)
-            {
-                if (area != null && area.IsOpen && Array.Exists(area.enemyTypes, entry => entry.prefab == type.prefab))
-                {
-                    homeOpen = true;
-                }
-            }
-        }
-        foreach (EnemyAreaSpawner area in spawners)
-        {
-            if (area != null && area.CanSpawnType(type)
-                && (!homeOpen || Array.Exists(area.enemyTypes, entry => entry.prefab == type.prefab)))
-            {
-                eligibleSpawners.Add(area);
-            }
-        }
-        if (CurrentSpecialRound.preferHomeArea && !homeOpen && Player != null)
-        {
-            eligibleSpawners.Sort((a, b) => DistanceToSpawnArea(a).CompareTo(DistanceToSpawnArea(b)));
-            if (eligibleSpawners.Count > 1) eligibleSpawners.RemoveRange(1, eligibleSpawners.Count - 1);
+            if (type.firstRound <= Round && Array.IndexOf(prefabs, type.prefab) >= 0) specialTypes.Add(type);
         }
     }
 
-    private float DistanceToSpawnArea(EnemyAreaSpawner area)
+    private void CollectSpawnAreas(EnemyAreaSpawner.EnemyType type)
     {
-        float nearest = float.MaxValue;
-        foreach (Transform point in area.spawnPoints)
+        eligibleSpawners.Clear();
+        int alive = 0;
+        foreach (EnemyAreaSpawner.EnemyType living in livingEnemies.Values)
         {
-            if (point != null) nearest = Mathf.Min(nearest, (point.position - Player.transform.position).sqrMagnitude);
+            if (living.prefab == type.prefab) alive++;
         }
-        return nearest;
+        if (alive >= type.maximumAlive) return;
+
+        foreach (EnemyAreaSpawner area in spawners)
+        {
+            if (area != null && area.CanSpawnType(type)) eligibleSpawners.Add(area);
+        }
     }
 
     private bool TrySpawnSpecialEnemy()
     {
         eligibleSpecialTypes.Clear();
-        float total = 0f;
         foreach (EnemyAreaSpawner.EnemyType type in specialTypes)
         {
-            CollectSpecialAreas(type);
-            if (eligibleSpawners.Count > 0)
-            {
-                eligibleSpecialTypes.Add(type);
-                total += type.weight;
-            }
+            CollectSpawnAreas(type);
+            if (eligibleSpawners.Count > 0) eligibleSpecialTypes.Add(type);
         }
-        if (eligibleSpecialTypes.Count == 0) return false;
-
-        float roll = UnityEngine.Random.value * total;
-        EnemyAreaSpawner.EnemyType selected = eligibleSpecialTypes[eligibleSpecialTypes.Count - 1];
-        foreach (EnemyAreaSpawner.EnemyType type in eligibleSpecialTypes)
-        {
-            roll -= type.weight;
-            if (roll <= 0f)
-            {
-                selected = type;
-                break;
-            }
-        }
-        CollectSpecialAreas(selected);
-        EnemyAreaSpawner area = eligibleSpawners[UnityEngine.Random.Range(0, eligibleSpawners.Count)];
-        if (!area.TrySpawnType(selected, out Health enemy, HealthMultiplier, SpeedMultiplier)) return false;
-        TrackEnemy(enemy, selected);
-        return true;
+        return eligibleSpecialTypes.Count > 0 && TrySpawnTypeInOpenArea(PickWeightedType(eligibleSpecialTypes));
     }
-
     private void TrackEnemy(Health enemy, EnemyAreaSpawner.EnemyType type)
     {
+        spawnBag.Remove(type);
+        introducedEnemies.Add(type.prefab);
         enemiesToSpawn--;
         livingEnemies.Add(enemy, type);
         enemy.Died += OnEnemyDied;

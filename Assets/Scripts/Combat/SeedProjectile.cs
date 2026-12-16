@@ -12,12 +12,14 @@ public class SeedProjectile : MonoBehaviour
     private bool spent;
     private int shotDamage;
 
-    public void Launch(Transform owner, Vector3 velocity)
+    public void Launch(Transform owner, Vector3 velocity, float chargeMultiplier = 1f)
     {
         playerLook = owner.GetComponent<PlayerLook>();
         SlingshotUpgrades upgrades = FindAnyObjectByType<SlingshotUpgrades>();
         shotDamage = upgrades != null && upgrades.gameObject.scene == owner.gameObject.scene
             ? upgrades.GetShotDamage(damage) : damage;
+        shotDamage = (int)System.Math.Min(int.MaxValue,
+            System.Math.Round((double)shotDamage * Mathf.Max(1f, chargeMultiplier)));
         Collider seedCollider = GetComponent<Collider>();
         foreach (Collider ownerCollider in owner.GetComponentsInChildren<Collider>())
         {

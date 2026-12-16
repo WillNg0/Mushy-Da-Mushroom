@@ -46,10 +46,11 @@ public class InputManager : MonoBehaviour
 
     private void Update()
     {
-        Vector2 movementInput = onFoot.Movement.ReadValue<Vector2>();
+        Vector2 movementInput =
+            onFoot.Movement.ReadValue<Vector2>();
 
-        // Check whether the player is holding ADS.
-        bool aimButtonHeld = onFoot.BandDraw.IsPressed();
+        bool aimButtonHeld =
+            onFoot.BandDraw.IsPressed();
 
         // Allow aiming again once RMB is released.
         if (!aimButtonHeld)
@@ -64,12 +65,10 @@ public class InputManager : MonoBehaviour
 
             move.TryRoll(movementInput);
 
-            // Only cancel ADS if the roll successfully started.
             if (!wasRolling && move.IsRolling)
             {
                 blockAimUntilRelease = true;
 
-                // Cancel any slingshot shot being prepared.
                 if (slingshotFire != null)
                 {
                     slingshotFire.CancelShot();
@@ -77,35 +76,39 @@ public class InputManager : MonoBehaviour
             }
         }
 
-        move.ProcessMove(movementInput);
-
-        // ADS is disabled during rolling and until RMB is released.
         bool holdingDraw =
             aimButtonHeld &&
             !move.IsRolling &&
             !blockAimUntilRelease;
 
+        // Update ADS state before processing movement.
+        move.SetAiming(holdingDraw);
+
+        move.ProcessMove(movementInput);
+
         if (aimPose != null)
         {
             aimPose.SetHeld(holdingDraw);
         }
+
         if (bandDraw != null)
         {
             bandDraw.SetHeld(holdingDraw);
         }
+
         if (look != null)
         {
             look.SetShootingView(holdingDraw);
         }
+
+        // LMB exclusively controls charging and firing.
         if (slingshotFire != null)
         {
-            bool canFire =
-                !move.IsRolling &&
-                !blockAimUntilRelease;
-
             slingshotFire.UpdateShotInput(
                 holdingDraw,
-                canFire && onFoot.Fire.WasPressedThisFrame()
+                onFoot.Fire.WasPressedThisFrame(),
+                onFoot.Fire.IsPressed(),
+                onFoot.Fire.WasReleasedThisFrame()
             );
         }
     }
@@ -144,6 +147,10 @@ public class InputManager : MonoBehaviour
         if (move != null)
         {
             move.SetCrouching(false);
+        }
+        if (move != null)
+        {
+            move.SetAiming(false);
         }
     }
 }

@@ -19,6 +19,48 @@ public sealed class SlingshotBandDraw : MonoBehaviour
     [SerializeField, Min(0.1f)] private float releaseTime = 0.22f;
     [SerializeField, Min(0f)] private float pullDistance = 0.22f;
 
+    [Header("Animation Settings")]
+
+    [SerializeField]
+    private bool useImportedAimAnimation = true;
+
+    [Header("Charge Animation")]
+
+    [SerializeField, Range(0f, 1f)]
+    private float chargeArmStrength = 1f;
+
+    [SerializeField, Min(0.01f)]
+    private float chargeRecoveryTime = 0.18f;
+
+    private SlingshotFire slingshotFire;
+
+    private float visualCharge;
+    private float releaseStartCharge;
+
+    [Header("Drawback Direction")]
+
+    [SerializeField, Min(0f)]
+    private float drawbackDistance = 0.25f;
+
+    [SerializeField, Min(0f)]
+    private float drawbackDownOffset = 0.16f;
+
+    [SerializeField]
+    private float drawbackSideOffset = 0.08f;
+
+    [Header("Left Arm Adjustment")]
+
+    [SerializeField] private Transform leftArm;
+
+    [SerializeField, Range(0f, 45f)]
+    private float leftArmLowerAngle = 30f;
+
+    [SerializeField, Range(-30f, 30f)]
+    private float leftArmSideAngle = -20f;
+
+    private Quaternion animatedLeftArm;
+    private bool leftArmPoseApplied;
+
     private Transform upperArm;
     private MeshFilter meshFilter;
     private Mesh sourceMesh;
@@ -38,6 +80,8 @@ public sealed class SlingshotBandDraw : MonoBehaviour
 
     private void Awake()
     {
+        slingshotFire = GetComponent<SlingshotFire>();
+
         if (rightHand == null || slingshot == null || characterVisual == null)
         {
             return;
@@ -109,13 +153,19 @@ public sealed class SlingshotBandDraw : MonoBehaviour
     public bool TryReleaseShot(out Vector3 launchPosition)
     {
         launchPosition = default;
-        if (!isActiveAndEnabled || (!held && !normalDrawRequested) || releasingShot || progress < 1f || bandMesh == null
-            || !TryGetLaunchPosition(out launchPosition))
+
+        if (!isActiveAndEnabled ||
+            !held ||
+            releasingShot ||
+            bandMesh == null ||
+            !TryGetLaunchPosition(out launchPosition))
         {
             return false;
         }
 
+        releaseStartCharge = visualCharge;
         releasingShot = true;
+
         return true;
     }
 
@@ -129,59 +179,153 @@ public sealed class SlingshotBandDraw : MonoBehaviour
     private void Update()
     {
         RestoreAnimatedArm();
+        RestoreLeftArmPose();
     }
 
     private void LateUpdate()
     {
-        if (upperArm == null || bandMesh == null)
+        if (upperArm == null ||
+            bandMesh == null ||
+            slingshotFire == null)
         {
             return;
         }
 
-        bool drawing = (held || normalDrawRequested) && !releasingShot;
-        float duration = releaseTime;
+        // Smoothly enter or exit the ADS stance.
+        progress = Mathf.MoveTowards(
+            progress,
+            held ? 1f : 0f,
+            Time.deltaTime / (held ? drawTime : releaseTime)
+        );
+
+        // Determine the visual drawback.
         if (releasingShot)
-            duration = ShotReleaseTime;
-        else if (drawing)
-            duration = held ? drawTime : normalDrawTime;
-        progress = Mathf.MoveTowards(progress, drawing ? 1f : 0f, Time.deltaTime / duration);
-        if (progress <= 0f)
+        {
+            visualCharge = Mathf.MoveTowards(
+                visualCharge,
+                0f,
+                Time.deltaTime *
+                Mathf.Max(releaseStartCharge, 0.01f) /
+                ShotReleaseTime
+            );
+
+            if (visualCharge <= 0f)
+            {
+                releasingShot = false;
+            }
+        }
+        else if (held &&
+                 (slingshotFire.IsCharging ||
+                  slingshotFire.IsShotQueued))
+        {
+            visualCharge = slingshotFire.ChargePercent;
+        }
+        else
+        {
+            visualCharge = Mathf.MoveTowards(
+                visualCharge,
+                0f,
+                Time.deltaTime / chargeRecoveryTime
+            );
+        }
+
+        if (progress <= 0f && visualCharge <= 0f)
         {
             RestoreBand();
-            releasingShot = false;
             return;
         }
 
-        float reach = SmoothPhase(0f, 0.48f);
-        float draw = SmoothPhase(0.48f, 1f);
-        float contact = SmoothPhase(0.28f, 0.48f);
-        Vector3 relaxedBand = slingshot.TransformPoint(BandCenter);
-        Vector3 pull = -characterVisual.forward * pullDistance + characterVisual.right * 0.04f
-            - characterVisual.up * 0.16f;
-        Vector3 target = relaxedBand + pull * draw;
+        ApplyLeftArmPose();
 
+        // Use the imported animation as the starting pose.
         animatedArm = upperArm.localRotation;
         animatedHand = rightHand.localRotation;
-        poseApplied = true;
-        rightHand.localRotation = Quaternion.Slerp(animatedHand, AimWrist, reach);
 
-        // The right arm has no elbow joint. Rotate the chain toward the band without changing bone lengths.
-        Vector3 palmDirection = rightHand.TransformPoint(RightPalm) - upperArm.position;
-        Vector3 inBodySpace = characterVisual.InverseTransformDirection(target - upperArm.position);
-        // Draw beside the right shoulder so the short arm does not disappear into the torso.
-        inBodySpace.z = Mathf.Max(inBodySpace.z, 0.14f);
-        float outward = Mathf.Lerp(0.45f, 0.8f, draw);
-        inBodySpace.x = Mathf.Clamp(inBodySpace.x, outward * inBodySpace.z, inBodySpace.z);
-        inBodySpace.y = Mathf.Clamp(inBodySpace.y, -0.5f * inBodySpace.z, 0.5f * inBodySpace.z);
-        Vector3 targetDirection = characterVisual.TransformDirection(inBodySpace);
-        if (palmDirection.sqrMagnitude > 0.000001f && targetDirection.sqrMagnitude > 0.000001f)
+        poseApplied = true;
+
+        float charge = Mathf.Clamp01(visualCharge);
+
+        // Start from the hand's original FBX animation position.
+        Vector3 animatedPalm =
+            rightHand.TransformPoint(RightPalm);
+
+        // Pull backward, downward, and slightly outward.
+        Vector3 drawbackOffset =
+            -characterVisual.forward * drawbackDistance
+            - characterVisual.up * drawbackDownOffset
+            + characterVisual.right * drawbackSideOffset;
+
+        // Increase drawback according to shot power.
+        Vector3 target =
+            animatedPalm + drawbackOffset * charge;
+
+        Vector3 palmDirection =
+            animatedPalm - upperArm.position;
+
+        Vector3 targetDirection =
+            target - upperArm.position;
+
+        if (charge > 0f &&
+            palmDirection.sqrMagnitude > 0.000001f &&
+            targetDirection.sqrMagnitude > 0.000001f)
         {
-            Quaternion reachRotation = Quaternion.FromToRotation(palmDirection, targetDirection) * upperArm.rotation;
-            upperArm.rotation = Quaternion.Slerp(upperArm.rotation, reachRotation, reach);
+            Quaternion reachRotation =
+                Quaternion.FromToRotation(
+                    palmDirection,
+                    targetDirection
+                ) * upperArm.rotation;
+
+            upperArm.rotation = Quaternion.Slerp(
+                upperArm.rotation,
+                reachRotation,
+                chargeArmStrength
+            );
         }
 
-        Vector3 handInBandSpace = slingshot.InverseTransformPoint(rightHand.TransformPoint(RightPalm));
-        PoseBand((handInBandSpace - BandCenter) * contact);
+        // Stretch the elastic band toward the animated hand.
+        Vector3 handInBandSpace =
+            slingshot.InverseTransformPoint(
+                rightHand.TransformPoint(RightPalm)
+            );
+
+        float gripWeight = Mathf.SmoothStep(
+            0f,
+            1f,
+            Mathf.Clamp01(charge * 5f)
+        );
+
+        PoseBand(
+            (handInBandSpace - BandCenter) * gripWeight
+        );
+    }
+
+    private void ApplyLeftArmPose()
+    {
+        if (leftArm == null || progress <= 0f)
+            return;
+
+        animatedLeftArm = leftArm.localRotation;
+        leftArmPoseApplied = true;
+
+        float weight = Mathf.SmoothStep(
+            0f,
+            1f,
+            progress
+        );
+
+        Quaternion adjustment =
+            Quaternion.AngleAxis(
+                leftArmLowerAngle * weight,
+                characterVisual.right
+            )
+            *
+            Quaternion.AngleAxis(
+                leftArmSideAngle * weight,
+                characterVisual.forward
+            );
+
+        leftArm.rotation =
+            adjustment * leftArm.rotation;
     }
 
     private float SmoothPhase(float start, float end)
@@ -223,6 +367,19 @@ public sealed class SlingshotBandDraw : MonoBehaviour
         }
     }
 
+    private void RestoreLeftArmPose()
+    {
+        if (!leftArmPoseApplied)
+            return;
+
+        leftArmPoseApplied = false;
+
+        if (leftArm != null)
+        {
+            leftArm.localRotation = animatedLeftArm;
+        }
+    }
+
     private void OnDisable()
     {
         held = false;
@@ -231,6 +388,9 @@ public sealed class SlingshotBandDraw : MonoBehaviour
         progress = 0f;
         RestoreAnimatedArm();
         RestoreBand();
+        visualCharge = 0f;
+        releaseStartCharge = 0f;
+        RestoreLeftArmPose();
     }
 
     private void OnDestroy()

@@ -23,7 +23,12 @@ public class SeedProjectile : MonoBehaviour
             }
         }
 
-        GetComponent<Rigidbody>().linearVelocity = velocity;
+        Rigidbody rb = GetComponent<Rigidbody>();
+
+        rb.isKinematic = false;
+        rb.useGravity = true;
+        rb.linearVelocity = velocity;
+
         if (trailTime > 0f && TryGetComponent(out MeshRenderer seedRenderer))
         {
             trail = gameObject.AddComponent<TrailRenderer>();
@@ -46,6 +51,36 @@ public class SeedProjectile : MonoBehaviour
             return;
         }
         spent = true;
+
+        if (collision.contactCount > 0)
+        {
+            Vector3 impact = collision.GetContact(0).point;
+
+            Debug.DrawLine(
+                impact - Vector3.right * 0.15f,
+                impact + Vector3.right * 0.15f,
+                Color.red,
+                10f
+            );
+
+            Debug.DrawLine(
+                impact - Vector3.up * 0.15f,
+                impact + Vector3.up * 0.15f,
+                Color.red,
+                10f
+            );
+
+            Debug.DrawLine(
+                impact - Vector3.forward * 0.15f,
+                impact + Vector3.forward * 0.15f,
+                Color.red,
+                10f
+            );
+
+            Debug.Log(
+                $"Seed impacted {collision.collider.name} at {impact}"
+            );
+        }
 
         // Hide the seed on impact but let its last bit of trail fade out.
         GetComponent<Collider>().enabled = false;

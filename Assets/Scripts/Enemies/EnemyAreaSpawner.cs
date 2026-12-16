@@ -5,6 +5,8 @@ using UnityEngine.AI;
 
 public class EnemyAreaSpawner : MonoBehaviour
 {
+    private const int HitPoints = 10;
+
     [Serializable]
     public class EnemyType
     {
@@ -35,11 +37,14 @@ public class EnemyAreaSpawner : MonoBehaviour
         public int typeIndex;
     }
 
+    private PointsBank pointsBank;
+
     private readonly List<SpawnedEnemy> livingEnemies = new List<SpawnedEnemy>();
     private readonly List<int> candidates = new List<int>();
 
     private void Awake()
     {
+        pointsBank = FindAnyObjectByType<PointsBank>();
         IsConfigured = player != null && enemyContainer != null && spawnPoints != null && spawnPoints.Length > 0
             && enemyTypes != null && enemyTypes.Length > 0;
         if (!IsConfigured)
@@ -131,6 +136,8 @@ public class EnemyAreaSpawner : MonoBehaviour
             return false;
         }
 
+        NavMeshPath spawnPath = new NavMeshPath();
+
         for (int attempt = 0; attempt < 12; attempt++)
         {
             Transform point = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
@@ -144,6 +151,13 @@ public class EnemyAreaSpawner : MonoBehaviour
             if (!NavMesh.SamplePosition(candidate, out NavMeshHit floor, 1f, settings.areaMask)
                 || Vector3.Distance(candidate, floor.position) > 1f
                 || Vector3.Distance(floor.position, player.transform.position) < minimumPlayerDistance)
+            {
+                continue;
+            }
+
+            // Keep the random offset on the same connected surface as its spawn point.
+            if (!NavMesh.CalculatePath(point.position, floor.position, settings.areaMask, spawnPath)
+                || spawnPath.status != NavMeshPathStatus.PathComplete)
             {
                 continue;
             }
@@ -175,6 +189,7 @@ public class EnemyAreaSpawner : MonoBehaviour
             }
 
             livingEnemies.Add(new SpawnedEnemy { health = health, typeIndex = typeIndex });
+            health.Damaged += OnEnemyDamaged;
             health.Died += OnEnemyDied;
             return true;
         }
@@ -208,10 +223,28 @@ public class EnemyAreaSpawner : MonoBehaviour
         return true;
     }
 
+    private void OnEnemyDamaged(Health source)
+    {
+        if (pointsBank != null)
+        {
+            pointsBank.Add(HitPoints);
+        }
+    }
+
     private void OnEnemyDied(Health source)
     {
+        source.Damaged -= OnEnemyDamaged;
         source.Died -= OnEnemyDied;
-        livingEnemies.RemoveAll(enemy => enemy.health == source);
+
+        SpawnedEnemy enemy = livingEnemies.Find(entry => entry.health == source);
+        if (enemy != null)
+        {
+            livingEnemies.Remove(enemy);
+            if (pointsBank != null)
+            {
+                pointsBank.Add(enemyTypes[enemy.typeIndex].killPoints);
+            }
+        }
     }
 
     private void RemoveMissingEnemies()
@@ -223,6 +256,7 @@ public class EnemyAreaSpawner : MonoBehaviour
             {
                 if (health != null)
                 {
+                    health.Damaged -= OnEnemyDamaged;
                     health.Died -= OnEnemyDied;
                 }
                 livingEnemies.RemoveAt(i);
@@ -236,6 +270,7 @@ public class EnemyAreaSpawner : MonoBehaviour
         {
             if (enemy.health != null)
             {
+                enemy.health.Damaged -= OnEnemyDamaged;
                 enemy.health.Died -= OnEnemyDied;
             }
         }

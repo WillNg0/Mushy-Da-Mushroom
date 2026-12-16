@@ -9,14 +9,18 @@ public class GameDebugKeys : MonoBehaviour
     public bool keepPlayerAlive;
 
     private RoundManager rounds;
+    private PointsBank pointsBank;
     private InputAction skipRound;
     private InputAction killAll;
+    private InputAction addPoints;
     private InputAction printStats;
 
     private void Awake()
     {
         rounds = GetComponent<RoundManager>();
+        pointsBank = GetComponent<PointsBank>();
         skipRound = new InputAction("Debug skip round", InputActionType.Button, "<Keyboard>/f1");
+        addPoints = new InputAction("Debug add points", InputActionType.Button, "<Keyboard>/f2");
         killAll = new InputAction("Debug kill all", InputActionType.Button, "<Keyboard>/f3");
         printStats = new InputAction("Debug round stats", InputActionType.Button, "<Keyboard>/f6");
         skipRound.performed += context =>
@@ -24,6 +28,13 @@ public class GameDebugKeys : MonoBehaviour
             if (enableDebugKeys)
             {
                 rounds.SkipToNextRound();
+            }
+        };
+        addPoints.performed += context =>
+        {
+            if (enableDebugKeys && pointsBank != null)
+            {
+                pointsBank.Add(1000);
             }
         };
         killAll.performed += context =>
@@ -46,6 +57,7 @@ public class GameDebugKeys : MonoBehaviour
     {
         skipRound.Enable();
         killAll.Enable();
+        addPoints.Enable();
         printStats.Enable();
     }
 
@@ -53,6 +65,7 @@ public class GameDebugKeys : MonoBehaviour
     {
         skipRound.Disable();
         killAll.Disable();
+        addPoints.Disable();
         printStats.Disable();
     }
 
@@ -70,6 +83,7 @@ public class GameDebugKeys : MonoBehaviour
     {
         skipRound.Dispose();
         killAll.Dispose();
+        addPoints.Dispose();
         printStats.Dispose();
     }
 }

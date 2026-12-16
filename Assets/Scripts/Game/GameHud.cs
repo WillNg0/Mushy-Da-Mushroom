@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(RoundManager))]
+[RequireComponent(typeof(RoundManager), typeof(PointsBank))]
 public class GameHud : MonoBehaviour
 {
     [SerializeField] private TMP_FontAsset font;
@@ -11,7 +11,14 @@ public class GameHud : MonoBehaviour
     [SerializeField] private Color bannerColor = new Color32(255, 214, 120, 255);
     [SerializeField, Min(0.5f)] private float bannerDuration = 2.5f;
 
+    private const float PointsPopupDuration = 1f;
+
     private RoundManager rounds;
+    private PointsBank pointsBank;
+    private TextMeshProUGUI pointsLabel;
+    private TextMeshProUGUI pointsPopup;
+    private int displayedPoints;
+    private float pointsShownAt = -100f;
     private TextMeshProUGUI roundLabel;
     private TextMeshProUGUI statusLabel;
     private TextMeshProUGUI banner;
@@ -20,6 +27,8 @@ public class GameHud : MonoBehaviour
     private void Awake()
     {
         rounds = GetComponent<RoundManager>();
+        pointsBank = GetComponent<PointsBank>();
+        displayedPoints = pointsBank.Points;
 
         GameObject canvasObject = new GameObject("Game HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
         canvasObject.transform.SetParent(transform, false);
@@ -33,8 +42,14 @@ public class GameHud : MonoBehaviour
 
         roundLabel = CreateText(canvasObject.transform, "Round", 56f, TextAlignmentOptions.TopLeft,
             new Vector2(0f, 1f), new Vector2(40f, -30f), new Vector2(600f, 80f));
+        pointsLabel = CreateText(canvasObject.transform, "Points", 34f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(42f, -95f), new Vector2(260f, 50f));
+        pointsPopup = CreateText(canvasObject.transform, "Points Gained", 30f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(310f, -95f), new Vector2(240f, 50f));
+        pointsPopup.color = bannerColor;
+        pointsPopup.alpha = 0f;
         statusLabel = CreateText(canvasObject.transform, "Status", 30f, TextAlignmentOptions.TopLeft,
-            new Vector2(0f, 1f), new Vector2(42f, -95f), new Vector2(600f, 50f));
+            new Vector2(0f, 1f), new Vector2(42f, -145f), new Vector2(600f, 50f));
         banner = CreateText(canvasObject.transform, "Banner", 96f, TextAlignmentOptions.Center,
             new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1400f, 140f));
         banner.color = bannerColor;
@@ -44,13 +59,33 @@ public class GameHud : MonoBehaviour
     private void OnEnable()
     {
         rounds.RoundStarted += OnRoundStarted;
+        pointsBank.Changed += OnPointsChanged;
+        OnPointsChanged(pointsBank.Points);
         rounds.RoundCompleted += OnRoundCompleted;
     }
 
     private void OnDisable()
     {
         rounds.RoundStarted -= OnRoundStarted;
+        pointsBank.Changed -= OnPointsChanged;
         rounds.RoundCompleted -= OnRoundCompleted;
+    }
+
+    private void OnPointsChanged(int total)
+    {
+        int gained = total - displayedPoints;
+        displayedPoints = total;
+        pointsLabel.text = "Points: " + total;
+
+        if (gained > 0)
+        {
+            pointsPopup.text = "+" + gained;
+            pointsShownAt = Time.time;
+        }
+        else if (gained < 0)
+        {
+            pointsShownAt = -100f;
+        }
     }
 
     private void OnRoundStarted(int round)
@@ -80,6 +115,10 @@ public class GameHud : MonoBehaviour
         {
             statusLabel.text = "Enemies left: " + rounds.EnemiesRemaining;
         }
+
+        float pointsAge = Mathf.Clamp01((Time.time - pointsShownAt) / PointsPopupDuration);
+        pointsPopup.alpha = 1f - pointsAge;
+        pointsPopup.rectTransform.anchoredPosition = new Vector2(310f, -95f + pointsAge * 14f);
 
         // Fade in quickly, hold, then fade out.
         float age = Time.time - bannerShownAt;

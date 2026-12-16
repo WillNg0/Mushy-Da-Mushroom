@@ -13636,7 +13636,7 @@ MonoBehaviour:
     weight: 1
     firstRound: 1
     maximumAlive: 4
-    killPoints: 50
+    killPoints: 60
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &275886661
@@ -41449,7 +41449,7 @@ Transform:
   m_GameObject: {fileID: 942152962}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -10, y: 0.01999998, z: 26}
+  m_LocalPosition: {x: -10, y: 0.019999504, z: 16}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -79074,17 +79074,17 @@ MonoBehaviour:
     weight: 1
     firstRound: 1
     maximumAlive: 2
-    killPoints: 50
+    killPoints: 60
   - prefab: {fileID: 6890669543578560844, guid: afe70ef3b7e1ea44594488ac3521409a, type: 3}
     weight: 1
     firstRound: 1
     maximumAlive: 2
-    killPoints: 50
+    killPoints: 70
   - prefab: {fileID: 7136878755101144083, guid: ce0578054d864794598ba11efe246fe2, type: 3}
     weight: 1
     firstRound: 1
     maximumAlive: 1
-    killPoints: 50
+    killPoints: 100
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &1755969704
@@ -83863,7 +83863,7 @@ MonoBehaviour:
     weight: 1
     firstRound: 1
     maximumAlive: 1
-    killPoints: 50
+    killPoints: 200
   minimumPlayerDistance: 6
   spawnSpread: 1.5
 --- !u!1 &1862205434
@@ -86881,7 +86881,7 @@ Transform:
   m_GameObject: {fileID: 1934808232}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -40, y: 1.22, z: -24}
+  m_LocalPosition: {x: -40, y: 0.01999998, z: -29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -87382,6 +87382,7 @@ GameObject:
   - component: {fileID: 1958786672}
   - component: {fileID: 1958786671}
   - component: {fileID: 1958786670}
+  - component: {fileID: 1958786674}
   m_Layer: 0
   m_Name: Game Director
   m_TagString: Untagged
@@ -87401,7 +87402,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b1c650899c800d48b8fa8c294e7e896, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameDebugKeys
-  enableDebugKeys: 1
+  enableDebugKeys: 0
   keepPlayerAlive: 1
 --- !u!114 &1958786671
 MonoBehaviour:
@@ -87453,6 +87454,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1958786674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1958786669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 877b5cb9fea1d1443a27d3ec694588d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PointsBank
 --- !u!1 &1964786087
 GameObject:
   m_ObjectHideFlags: 0
@@ -96338,6 +96351,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 474280384852388144, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
     - target: {fileID: 4070059292206424786, guid: d1f13514524a34343966b694a50c8d78, type: 3}
       propertyPath: m_LocalPosition.x
       value: -36
@@ -96386,6 +96405,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: Rise west unlock gate
       objectReference: {fileID: 0}
+    - target: {fileID: 8511646001946712572, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8960571944823880969, guid: d1f13514524a34343966b694a50c8d78, type: 3}
+      propertyPath: cost
+      value: 1500
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -96407,6 +96436,12 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 1056422658281981367, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
     - target: {fileID: 2121548473572490735, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
       propertyPath: m_Name
       value: Rise east unlock gate
@@ -96455,6 +96490,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: Clearance Guide
       objectReference: {fileID: 0}
+    - target: {fileID: 6101281584138937187, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 8457565530321171531, guid: 51e4231ceafec654e9fecb5a6497dec7, type: 3}
+      propertyPath: cost
+      value: 1500
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -96479,6 +96524,22 @@ PrefabInstance:
     - target: {fileID: 933684988667715160, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
       propertyPath: m_Name
       value: Rise ramp unlock gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 4882249527376594484, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 6007764799273970225, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: m_Text
+      value: 'RISE - ALL ENTRANCES
+
+        [E] UNLOCK - 1500'
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060782820145686680, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
+      propertyPath: cost
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 6233305593560519480, guid: 756ab7f1cb0e8684da006ce81083f394, type: 3}
       propertyPath: m_LocalPosition.x
@@ -96552,9 +96613,25 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1893025168}
     m_Modifications:
+    - target: {fileID: 2941567597433831794, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: m_Text
+      value: 'GROVE
+
+        [E] UNLOCK - 750'
+      objectReference: {fileID: 0}
     - target: {fileID: 5933834573635371900, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
       propertyPath: m_Name
       value: Grove unlock gate
+      objectReference: {fileID: 0}
+    - target: {fileID: 6964018539604644304, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: m_Text
+      value: 'GROVE
+
+        [E] UNLOCK - 750'
+      objectReference: {fileID: 0}
+    - target: {fileID: 7058264000256847575, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
+      propertyPath: cost
+      value: 750
       objectReference: {fileID: 0}
     - target: {fileID: 8284270236840579362, guid: 4dbaecc5b7aa9a4479c112532d1b89e7, type: 3}
       propertyPath: m_Name

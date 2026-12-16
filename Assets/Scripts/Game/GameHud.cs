@@ -1,0 +1,115 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+[RequireComponent(typeof(RoundManager))]
+public class GameHud : MonoBehaviour
+{
+    [SerializeField] private TMP_FontAsset font;
+    [SerializeField] private Color textColor = new Color32(255, 244, 214, 255);
+    [SerializeField] private Color outlineColor = new Color32(40, 28, 36, 255);
+    [SerializeField] private Color bannerColor = new Color32(255, 214, 120, 255);
+    [SerializeField, Min(0.5f)] private float bannerDuration = 2.5f;
+
+    private RoundManager rounds;
+    private TextMeshProUGUI roundLabel;
+    private TextMeshProUGUI statusLabel;
+    private TextMeshProUGUI banner;
+    private float bannerShownAt = -100f;
+
+    private void Awake()
+    {
+        rounds = GetComponent<RoundManager>();
+
+        GameObject canvasObject = new GameObject("Game HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+        canvasObject.transform.SetParent(transform, false);
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 10;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        roundLabel = CreateText(canvasObject.transform, "Round", 56f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(40f, -30f), new Vector2(600f, 80f));
+        statusLabel = CreateText(canvasObject.transform, "Status", 30f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(42f, -95f), new Vector2(600f, 50f));
+        banner = CreateText(canvasObject.transform, "Banner", 96f, TextAlignmentOptions.Center,
+            new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1400f, 140f));
+        banner.color = bannerColor;
+        banner.alpha = 0f;
+    }
+
+    private void OnEnable()
+    {
+        rounds.RoundStarted += OnRoundStarted;
+        rounds.RoundCompleted += OnRoundCompleted;
+    }
+
+    private void OnDisable()
+    {
+        rounds.RoundStarted -= OnRoundStarted;
+        rounds.RoundCompleted -= OnRoundCompleted;
+    }
+
+    private void OnRoundStarted(int round)
+    {
+        ShowBanner("Round " + round);
+    }
+
+    private void OnRoundCompleted(int round)
+    {
+        ShowBanner("Round Complete");
+    }
+
+    public void ShowBanner(string message)
+    {
+        banner.text = message;
+        bannerShownAt = Time.time;
+    }
+
+    private void Update()
+    {
+        roundLabel.text = rounds.Round > 0 ? "Round " + rounds.Round : "";
+        if (rounds.State == RoundManager.RoundState.Intermission)
+        {
+            statusLabel.text = "Next round in " + Mathf.CeilToInt(rounds.BreakTimeLeft);
+        }
+        else
+        {
+            statusLabel.text = "Enemies left: " + rounds.EnemiesRemaining;
+        }
+
+        // Fade in quickly, hold, then fade out.
+        float age = Time.time - bannerShownAt;
+        float fadeIn = Mathf.Clamp01(age / 0.25f);
+        float fadeOut = Mathf.Clamp01((bannerDuration - age) / 0.5f);
+        banner.alpha = Mathf.Min(fadeIn, fadeOut);
+    }
+
+    private TextMeshProUGUI CreateText(Transform parent, string objectName, float size,
+        TextAlignmentOptions alignment, Vector2 anchor, Vector2 position, Vector2 boxSize)
+    {
+        GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform rect = (RectTransform)textObject.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = boxSize;
+
+        TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+        if (font != null)
+        {
+            text.font = font;
+        }
+        text.fontSize = size;
+        text.alignment = alignment;
+        text.color = textColor;
+        text.raycastTarget = false;
+        text.textWrappingMode = TextWrappingModes.NoWrap;
+        text.outlineColor = outlineColor;
+        text.outlineWidth = 0.2f;
+        return text;
+    }
+}

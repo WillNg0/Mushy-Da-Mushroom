@@ -9,8 +9,12 @@ public class EnemyAreaSpawner : MonoBehaviour
     public class EnemyType
     {
         public GameObject prefab;
-        [Min(1f)] public float spawnInterval = 12f;
+        [Tooltip("Relative spawn chance within this area.")]
+        [Min(0f)] public float weight = 1f;
+        [Tooltip("First round this enemy can spawn.")]
+        [Min(1)] public int firstRound = 1;
         [Min(1)] public int maximumAlive = 2;
+        [Min(0)] public int killPoints = 50;
     }
 
     public Health player;
@@ -18,11 +22,12 @@ public class EnemyAreaSpawner : MonoBehaviour
     public Transform[] spawnPoints;
     public Transform enemyContainer;
     public EnemyType[] enemyTypes;
-    [Min(0f)] public float initialDelay = 3f;
     [Min(1f)] public float minimumPlayerDistance = 6f;
     [Min(0f)] public float spawnSpread = 1.5f;
 
     public int AliveCount => livingEnemies.Count;
+    public bool IsOpen => requiredGate == null || requiredGate.IsUnlocked;
+    public bool IsConfigured { get; private set; }
 
     private class SpawnedEnemy
     {
@@ -31,64 +36,77 @@ public class EnemyAreaSpawner : MonoBehaviour
     }
 
     private readonly List<SpawnedEnemy> livingEnemies = new List<SpawnedEnemy>();
-    private float[] nextSpawnTimes;
-    private bool areaWasOpen;
+    private readonly List<int> candidates = new List<int>();
 
-    private void OnEnable()
+    private void Awake()
     {
-        areaWasOpen = false;
-    }
-
-    private void Start()
-    {
-        if (player == null || enemyContainer == null || spawnPoints == null || spawnPoints.Length == 0
-            || enemyTypes == null || enemyTypes.Length == 0)
+        IsConfigured = player != null && enemyContainer != null && spawnPoints != null && spawnPoints.Length > 0
+            && enemyTypes != null && enemyTypes.Length > 0;
+        if (!IsConfigured)
         {
             Debug.LogError("Assign a player, enemy container, spawn points, and enemy types to " + name + ".", this);
-            enabled = false;
         }
     }
 
-    private void Update()
+    public bool HasEligibleType(int round)
     {
         RemoveMissingEnemies();
+        return IsConfigured && IsOpen && CollectCandidates(round) > 0;
+    }
 
-        if (player == null || player.IsDead || (requiredGate != null && !requiredGate.IsUnlocked))
+    public bool TrySpawnEnemy(int round, out Health spawned, out EnemyType type)
+    {
+        spawned = null;
+        type = null;
+        RemoveMissingEnemies();
+        if (!IsConfigured || !IsOpen || player == null || player.IsDead || CollectCandidates(round) == 0)
         {
-            areaWasOpen = false;
-            return;
+            return false;
         }
 
-        if (!areaWasOpen)
+        int typeIndex = PickEnemyType();
+        type = enemyTypes[typeIndex];
+        if (!TrySpawn(type.prefab, typeIndex, out spawned))
         {
-            nextSpawnTimes = new float[enemyTypes.Length];
-            for (int i = 0; i < enemyTypes.Length; i++)
-            {
-                nextSpawnTimes[i] = Time.time + initialDelay + i * 2f;
-            }
-            areaWasOpen = true;
+            type = null;
+            return false;
         }
+        return true;
+    }
 
+    private int CollectCandidates(int round)
+    {
+        candidates.Clear();
         for (int i = 0; i < enemyTypes.Length; i++)
         {
-            if (Time.time < nextSpawnTimes[i])
-            {
-                continue;
-            }
-
             EnemyType type = enemyTypes[i];
-            nextSpawnTimes[i] = Time.time + Mathf.Max(1f, type.spawnInterval);
-            if (CountEnemies(i) >= type.maximumAlive || type.prefab == null)
+            if (type.prefab != null && type.weight > 0f && type.firstRound <= round
+                && CountEnemies(i) < type.maximumAlive)
             {
-                continue;
-            }
-
-            if (!TrySpawn(type.prefab, i))
-            {
-                // A player or another enemy occupying an entrance should only delay spawning.
-                nextSpawnTimes[i] = Time.time + 2f;
+                candidates.Add(i);
             }
         }
+        return candidates.Count;
+    }
+
+    private int PickEnemyType()
+    {
+        float total = 0f;
+        foreach (int index in candidates)
+        {
+            total += enemyTypes[index].weight;
+        }
+
+        float roll = UnityEngine.Random.value * total;
+        foreach (int index in candidates)
+        {
+            roll -= enemyTypes[index].weight;
+            if (roll <= 0f)
+            {
+                return index;
+            }
+        }
+        return candidates[candidates.Count - 1];
     }
 
     private int CountEnemies(int typeIndex)
@@ -104,8 +122,9 @@ public class EnemyAreaSpawner : MonoBehaviour
         return count;
     }
 
-    private bool TrySpawn(GameObject prefab, int typeIndex)
+    private bool TrySpawn(GameObject prefab, int typeIndex, out Health health)
     {
+        health = null;
         NavMeshAgent settings = prefab.GetComponent<NavMeshAgent>();
         if (settings == null || prefab.GetComponent<Health>() == null)
         {
@@ -129,7 +148,7 @@ public class EnemyAreaSpawner : MonoBehaviour
                 continue;
             }
 
-            // Check the physical spawn volume as well as the navigation mesh.
+            // Keep the spawn volume clear of scenery and other enemies.
             float radius = Mathf.Max(0.2f, settings.radius);
             Vector3 bottom = floor.position + Vector3.up * (radius + 0.1f);
             Vector3 top = floor.position + Vector3.up * Mathf.Max(radius + 0.1f, settings.height - radius);
@@ -142,10 +161,11 @@ public class EnemyAreaSpawner : MonoBehaviour
             Quaternion rotation = facing.sqrMagnitude > 0.001f ? Quaternion.LookRotation(facing) : point.rotation;
             GameObject instance = Instantiate(prefab, floor.position, rotation, enemyContainer);
             instance.name = prefab.name;
-            Health health = instance.GetComponent<Health>();
+            health = instance.GetComponent<Health>();
             if (!AssignTarget(instance))
             {
                 Destroy(instance);
+                health = null;
                 return false;
             }
 

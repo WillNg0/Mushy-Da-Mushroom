@@ -1,0 +1,108 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+[RequireComponent(typeof(RoundManager), typeof(SlingshotUpgrades))]
+public class DamageGlowcapDropper : MonoBehaviour
+{
+    public DamageGlowcap pickupPrefab;
+    [Min(1)] public int firstDropRound = 2;
+    [Min(1)] public int roundsBetweenDrops = 2;
+    [Min(0f)] public float dropCooldown = 45f;
+    [Range(0f, 1f)] public float normalChance = 0.04f;
+    [Range(0f, 1f)] public float pressureChance = 0.1f;
+    [Range(0f, 1f)] public float lowHealthThreshold = 0.4f;
+    [Min(1)] public int nearbyEnemyThreshold = 3;
+    [Min(1f)] public float pressureRadius = 8f;
+    [Min(1)] public int minimumEnemiesRemaining = 3;
+
+    public DamageGlowcap WaitingPickup { get; private set; }
+
+    private RoundManager rounds;
+    private SlingshotUpgrades upgrades;
+    private int nextDropRound;
+    private float nextDropAt;
+    private bool forceNextDrop;
+
+    private void Awake()
+    {
+        rounds = GetComponent<RoundManager>();
+        upgrades = GetComponent<SlingshotUpgrades>();
+        nextDropRound = firstDropRound;
+    }
+
+    private void OnEnable()
+    {
+        rounds.EnemyKilled += OnEnemyKilled;
+    }
+
+    private void OnDisable()
+    {
+        rounds.EnemyKilled -= OnEnemyKilled;
+    }
+
+    public void ForceNextDrop()
+    {
+        forceNextDrop = true;
+    }
+
+    private void OnEnemyKilled(Health enemy, EnemyAreaSpawner.EnemyType type)
+    {
+        if (pickupPrefab == null || rounds.IsClearingEnemies || rounds.State != RoundManager.RoundState.Active
+            || rounds.Player == null || rounds.Player.IsDead || rounds.Round < Mathf.Max(firstDropRound, nextDropRound)
+            || Time.time < nextDropAt || rounds.EnemiesRemaining < minimumEnemiesRemaining
+            || WaitingPickup != null || upgrades.BoostActive)
+        {
+            return;
+        }
+
+        bool lowHealth = rounds.Player.CurrentHealth <= rounds.Player.maxHealth * lowHealthThreshold;
+        bool surrounded = rounds.CountNearbyEnemies(pressureRadius) >= nearbyEnemyThreshold;
+        if (!forceNextDrop && Random.value >= (lowHealth || surrounded ? pressureChance : normalChance))
+        {
+            return;
+        }
+
+        if (!TryFindDropPosition(enemy.transform.position, out Vector3 position))
+        {
+            return;
+        }
+
+        WaitingPickup = Instantiate(pickupPrefab, position, Quaternion.identity, transform);
+        WaitingPickup.Initialize(rounds.Player, upgrades);
+        forceNextDrop = false;
+        nextDropRound = rounds.Round + roundsBetweenDrops;
+        nextDropAt = Time.time + dropCooldown;
+    }
+
+    private bool TryFindDropPosition(Vector3 origin, out Vector3 position)
+    {
+        position = Vector3.zero;
+        if (!NavMesh.SamplePosition(rounds.Player.transform.position, out NavMeshHit playerFloor, 1.6f, NavMesh.AllAreas))
+        {
+            return false;
+        }
+
+        NavMeshPath path = new NavMeshPath();
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            Vector2 spread = Random.insideUnitCircle * 1.5f;
+            Vector3 candidate = origin + new Vector3(spread.x, 0f, spread.y);
+            if (!NavMesh.SamplePosition(candidate, out NavMeshHit floor, 1f, NavMesh.AllAreas)
+                || !NavMesh.CalculatePath(playerFloor.position, floor.position, NavMesh.AllAreas, path)
+                || path.status != NavMeshPathStatus.PathComplete)
+            {
+                continue;
+            }
+
+            if (Physics.CheckCapsule(floor.position + Vector3.up * .4f, floor.position + Vector3.up * .85f,
+                .35f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                continue;
+            }
+
+            position = floor.position;
+            return true;
+        }
+        return false;
+    }
+}

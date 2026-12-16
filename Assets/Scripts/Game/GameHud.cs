@@ -17,6 +17,7 @@ public class GameHud : MonoBehaviour
     private PointsBank pointsBank;
     private SlingshotUpgrades upgrades;
     private TextMeshProUGUI damageLabel;
+    private TextMeshProUGUI boostLabel;
     private TextMeshProUGUI pointsLabel;
     private TextMeshProUGUI pointsPopup;
     private int displayedPoints;
@@ -56,6 +57,9 @@ public class GameHud : MonoBehaviour
         damageLabel = CreateText(canvasObject.transform, "Slingshot Damage", 28f, TextAlignmentOptions.TopLeft,
             new Vector2(0f, 1f), new Vector2(42f, -195f), new Vector2(600f, 50f));
         RefreshDamageLabel();
+        boostLabel = CreateText(canvasObject.transform, "Damage Boost", 30f, TextAlignmentOptions.TopLeft,
+            new Vector2(0f, 1f), new Vector2(42f, -240f), new Vector2(600f, 50f));
+        boostLabel.color = new Color32(130, 245, 235, 255);
         banner = CreateText(canvasObject.transform, "Banner", 96f, TextAlignmentOptions.Center,
             new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), new Vector2(1400f, 140f));
         banner.color = bannerColor;
@@ -68,6 +72,8 @@ public class GameHud : MonoBehaviour
         if (upgrades != null)
         {
             upgrades.Changed += OnUpgradePurchased;
+            upgrades.BoostStarted += OnBoostStarted;
+            displayedTier = upgrades.Tier;
             RefreshDamageLabel();
         }
         pointsBank.Changed += OnPointsChanged;
@@ -81,6 +87,7 @@ public class GameHud : MonoBehaviour
         if (upgrades != null)
         {
             upgrades.Changed -= OnUpgradePurchased;
+            upgrades.BoostStarted -= OnBoostStarted;
         }
         pointsBank.Changed -= OnPointsChanged;
         rounds.RoundCompleted -= OnRoundCompleted;
@@ -92,10 +99,22 @@ public class GameHud : MonoBehaviour
             ? "Slingshot " + upgrades.Tier + " - " + upgrades.CurrentDamage + " damage" : "";
     }
 
+    private int displayedTier;
+
+    private void OnBoostStarted()
+    {
+        banner.color = new Color32(130, 245, 235, 255);
+        ShowBanner("Glowcap Power!");
+    }
+
     private void OnUpgradePurchased()
     {
         RefreshDamageLabel();
-        ShowBanner("Slingshot upgraded! " + upgrades.CurrentDamage + " damage");
+        if (displayedTier != upgrades.Tier)
+        {
+            ShowBanner("Slingshot upgraded! " + upgrades.CurrentDamage + " damage");
+            displayedTier = upgrades.Tier;
+        }
     }
 
     private void OnPointsChanged(int total)
@@ -117,23 +136,28 @@ public class GameHud : MonoBehaviour
 
     private void OnRoundStarted(int round)
     {
-        ShowBanner("Round " + round);
+        ShowBanner("Round " + round + (rounds.IsSpecialRound ? " - " + rounds.SpecialRoundTitle + "!" : ""));
+        if (rounds.IsSpecialRound) banner.color = new Color32(255, 160, 210, 255);
     }
 
     private void OnRoundCompleted(int round)
     {
-        ShowBanner("Round Complete");
+        ShowBanner(rounds.IsSpecialRound ? rounds.SpecialRoundTitle + " Complete" : "Round Complete");
     }
 
     public void ShowBanner(string message)
     {
+        if (message != "Glowcap Power!") banner.color = bannerColor;
         banner.text = message;
         bannerShownAt = Time.time;
     }
 
     private void Update()
     {
+        boostLabel.text = upgrades != null && upgrades.BoostActive
+            ? "Damage x" + upgrades.boostMultiplier.ToString("0.#") + "  " + Mathf.CeilToInt(upgrades.BoostSecondsLeft) + "s" : "";
         roundLabel.text = rounds.Round > 0 ? "Round " + rounds.Round : "";
+        if (rounds.IsSpecialRound) roundLabel.text += " - " + rounds.SpecialRoundTitle;
         if (rounds.State == RoundManager.RoundState.Intermission)
         {
             statusLabel.text = "Next round in " + Mathf.CeilToInt(rounds.BreakTimeLeft);

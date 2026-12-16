@@ -34,7 +34,7 @@ public class EnemyAreaSpawner : MonoBehaviour
     private class SpawnedEnemy
     {
         public Health health;
-        public int typeIndex;
+        public EnemyType type;
     }
 
     private PointsBank pointsBank;
@@ -72,12 +72,26 @@ public class EnemyAreaSpawner : MonoBehaviour
 
         int typeIndex = PickEnemyType();
         type = enemyTypes[typeIndex];
-        if (!TrySpawn(type.prefab, typeIndex, out spawned, healthMultiplier, speedMultiplier))
+        if (!TrySpawn(type.prefab, type, out spawned, healthMultiplier, speedMultiplier))
         {
             type = null;
             return false;
         }
         return true;
+    }
+
+    public bool CanSpawnType(EnemyType type)
+    {
+        RemoveMissingEnemies();
+        return IsConfigured && IsOpen && type != null && type.prefab != null
+            && CountEnemies(type.prefab) < type.maximumAlive;
+    }
+
+    public bool TrySpawnType(EnemyType type, out Health spawned, float healthMultiplier, float speedMultiplier)
+    {
+        spawned = null;
+        return CanSpawnType(type) && player != null && !player.IsDead
+            && TrySpawn(type.prefab, type, out spawned, healthMultiplier, speedMultiplier);
     }
 
     private int CollectCandidates(int round)
@@ -87,7 +101,7 @@ public class EnemyAreaSpawner : MonoBehaviour
         {
             EnemyType type = enemyTypes[i];
             if (type.prefab != null && type.weight > 0f && type.firstRound <= round
-                && CountEnemies(i) < type.maximumAlive)
+                && CountEnemies(type.prefab) < type.maximumAlive)
             {
                 candidates.Add(i);
             }
@@ -115,12 +129,12 @@ public class EnemyAreaSpawner : MonoBehaviour
         return candidates[candidates.Count - 1];
     }
 
-    private int CountEnemies(int typeIndex)
+    private int CountEnemies(GameObject prefab)
     {
         int count = 0;
         foreach (SpawnedEnemy enemy in livingEnemies)
         {
-            if (enemy.typeIndex == typeIndex)
+            if (enemy.type.prefab == prefab)
             {
                 count++;
             }
@@ -128,7 +142,7 @@ public class EnemyAreaSpawner : MonoBehaviour
         return count;
     }
 
-    private bool TrySpawn(GameObject prefab, int typeIndex, out Health health,
+    private bool TrySpawn(GameObject prefab, EnemyType type, out Health health,
         float healthMultiplier, float speedMultiplier)
     {
         health = null;
@@ -192,7 +206,7 @@ public class EnemyAreaSpawner : MonoBehaviour
                 flyer.projectileContainer = enemyContainer;
             }
 
-            livingEnemies.Add(new SpawnedEnemy { health = health, typeIndex = typeIndex });
+            livingEnemies.Add(new SpawnedEnemy { health = health, type = type });
             health.Damaged += OnEnemyDamaged;
             health.Died += OnEnemyDied;
             return true;
@@ -267,7 +281,7 @@ public class EnemyAreaSpawner : MonoBehaviour
             livingEnemies.Remove(enemy);
             if (pointsBank != null)
             {
-                pointsBank.Add(enemyTypes[enemy.typeIndex].killPoints);
+                pointsBank.Add(enemy.type.killPoints);
             }
         }
     }

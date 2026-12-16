@@ -25,6 +25,13 @@ public class SlingshotUpgrades : MonoBehaviour
         new UpgradeTier(65, 1600)
     };
 
+    [Min(1f)] public float boostMultiplier = 2f;
+    [Min(1f)] public float boostDuration = 12f;
+
+    public float BoostSecondsLeft { get; private set; }
+    public bool BoostActive => BoostSecondsLeft > 0f;
+    public event Action BoostStarted;
+
     public int Tier { get; private set; }
     public bool FullyUpgraded => Tier >= tiers.Length;
     public int CurrentDamage => Tier == 0 ? startingDamage : tiers[Tier - 1].damage;
@@ -33,10 +40,39 @@ public class SlingshotUpgrades : MonoBehaviour
     public event Action Changed;
 
     private PointsBank pointsBank;
+    private RoundManager rounds;
 
     private void Awake()
     {
         pointsBank = GetComponent<PointsBank>();
+        rounds = GetComponent<RoundManager>();
+    }
+
+    private void Update()
+    {
+        if (!BoostActive || rounds == null || rounds.State != RoundManager.RoundState.Active
+            || rounds.Player == null || rounds.Player.IsDead)
+        {
+            return;
+        }
+
+        BoostSecondsLeft = Mathf.Max(0f, BoostSecondsLeft - Time.deltaTime);
+        if (!BoostActive)
+        {
+            Changed?.Invoke();
+        }
+    }
+
+    public bool TryActivateDamageBoost()
+    {
+        if (BoostActive || rounds == null || rounds.Player == null || rounds.Player.IsDead)
+        {
+            return false;
+        }
+
+        BoostSecondsLeft = boostDuration;
+        BoostStarted?.Invoke();
+        return true;
     }
 
     public bool TryPurchaseUpgrade()
@@ -53,6 +89,7 @@ public class SlingshotUpgrades : MonoBehaviour
 
     public int GetShotDamage(int baseDamage)
     {
-        return Tier == 0 ? baseDamage : CurrentDamage;
+        int shotDamage = Tier == 0 ? baseDamage : CurrentDamage;
+        return BoostActive ? Mathf.RoundToInt(shotDamage * boostMultiplier) : shotDamage;
     }
 }

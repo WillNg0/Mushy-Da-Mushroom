@@ -40984,7 +40984,7 @@ MonoBehaviour:
   swingClip: {fileID: 8300000, guid: 5ad055926afe24a089215f92dd2e55cd, type: 3}
   swingClipStart: 0.08
   swingPitch: 1.12
-  swingVolume: 0.55
+  swingVolume: 0.02
   slashDamage: 20
   damageIncreasePerStep: 5
   impactTime: 0.45
@@ -83998,6 +83998,9 @@ PrefabInstance:
       addedObject: {fileID: 7665040287903530237}
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 7239068751884502141}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1919129092}
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
@@ -87098,7 +87101,26 @@ MonoBehaviour:
   walkStepDistance: 2.5
   runCadenceMultiplier: 1
   runPitch: 1.04
-  footstepVolume: 0.45
+  footstepVolume: 0.34
+--- !u!114 &7239068751884502141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fb2bc7e791a4cbe8a210477f0a7b0fa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerJumpAudio
+  jumpClip: {fileID: 8300000, guid: eb4dd7dee120143318b2bd6dd337dabc, type: 3}
+  jumpVolume: 0.42
+  jumpPitch: 1
+  landClip: {fileID: 8300000, guid: 2127a510428f7425e84e2803dfaab7ba, type: 3}
+  landVolume: 0.28
+  landPitch: 1
+  minimumFallDistance: 0.45
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0

@@ -76,6 +76,8 @@ public class PlayerMovement : MonoBehaviour
 
     public float VerticalSpeed => playerVelocity.y;
 
+    public event System.Action Jumped;
+
     public float CurrentSpeedMultiplier
     {
         get
@@ -310,6 +312,7 @@ public class PlayerMovement : MonoBehaviour
                 Mathf.Sqrt(jumpHeight * -3.0f * gravity);
 
             IsJumping = true;
+            Jumped?.Invoke();
         }
     }
 

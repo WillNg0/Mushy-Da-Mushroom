@@ -8,8 +8,9 @@ public sealed class PlayerFootsteps : MonoBehaviour
 
     [SerializeField] private AudioClip walkClip;
     [SerializeField, Min(0.1f)] private float walkStepDistance = 2.5f;
-    [SerializeField, Min(1f)] private float runCadenceMultiplier = 1.15f;
-    [SerializeField, Range(1f, 2f)] private float runPitch = 1.1f;
+    [SerializeField, Min(1f)] private float runCadenceMultiplier = 1f;
+    [SerializeField, Range(1f, 2f)] private float runPitch = 1.04f;
+    [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.45f;
 
     private PlayerMovement movement;
     private CharacterController controller;
@@ -59,7 +60,7 @@ public sealed class PlayerFootsteps : MonoBehaviour
 
         stepProgress %= 1f;
         footstepAudio.pitch = running ? runPitch : 1f;
-        footstepAudio.PlayOneShot(walkClip);
+        footstepAudio.PlayOneShot(walkClip, footstepVolume);
     }
 
     private void OnDisable() => StopFootsteps();

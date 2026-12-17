@@ -40984,7 +40984,7 @@ MonoBehaviour:
   swingClip: {fileID: 8300000, guid: 5ad055926afe24a089215f92dd2e55cd, type: 3}
   swingClipStart: 0.08
   swingPitch: 1.12
-  swingVolume: 0.64
+  swingVolume: 0.55
   slashDamage: 20
   damageIncreasePerStep: 5
   impactTime: 0.45
@@ -87096,8 +87096,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
   walkClip: {fileID: 8300000, guid: 4984baa7ffce44d2aa83f354b186ade8, type: 3}
   walkStepDistance: 2.5
-  runCadenceMultiplier: 1.15
-  runPitch: 1.1
+  runCadenceMultiplier: 1
+  runPitch: 1.04
+  footstepVolume: 0.45
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0

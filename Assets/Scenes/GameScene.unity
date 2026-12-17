@@ -88258,6 +88258,10 @@ MonoBehaviour:
   nearbyEnemyThreshold: 3
   pressureRadius: 8
   minimumEnemiesRemaining: 3
+  pickupClip: {fileID: 8300000, guid: c6e64ce89f6b146f1ae0c7e49fa72019, type: 3}
+  pickupClipStart: 0.06
+  pickupVolume: 0.032
+  pickupPitch: 1.16
 --- !u!114 &1958786677
 MonoBehaviour:
   m_ObjectHideFlags: 0

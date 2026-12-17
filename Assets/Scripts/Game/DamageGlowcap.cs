@@ -16,6 +16,7 @@ public class DamageGlowcap : MonoBehaviour
     private SlingshotUpgrades upgrades;
     private PointsBank pointsBank;
     private RoundManager rounds;
+    private DamageGlowcapDropper dropper;
     private Vector3 originalPosition;
     private float age;
     private bool collected;
@@ -31,6 +32,7 @@ public class DamageGlowcap : MonoBehaviour
         upgrades = damageUpgrades;
         pointsBank = damageUpgrades != null ? damageUpgrades.GetComponent<PointsBank>() : null;
         rounds = damageUpgrades != null ? damageUpgrades.GetComponent<RoundManager>() : null;
+        dropper = damageUpgrades != null ? damageUpgrades.GetComponent<DamageGlowcapDropper>() : null;
     }
 
     private void Update()
@@ -96,6 +98,8 @@ public class DamageGlowcap : MonoBehaviour
         collected = true;
         GetComponent<Collider>().enabled = false;
         appearance.gameObject.SetActive(false);
+        if (dropper != null)
+            dropper.PlayPickupSound(pickupType);
         Destroy(gameObject);
         return true;
     }

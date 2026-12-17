@@ -24,10 +24,17 @@ public class DamageGlowcapDropper : MonoBehaviour
     [Min(1f)] public float pressureRadius = 8f;
     [Min(1)] public int minimumEnemiesRemaining = 3;
 
+    [Header("Pickup Audio")]
+    [SerializeField] private AudioClip pickupClip;
+    [SerializeField, Min(0f)] private float pickupClipStart = 0.06f;
+    [SerializeField, Range(0f, 1f)] private float pickupVolume = 0.032f;
+    [SerializeField, Range(0.5f, 2f)] private float pickupPitch = 1.16f;
+
     public DamageGlowcap WaitingPickup { get; private set; }
 
     private RoundManager rounds;
     private SlingshotUpgrades upgrades;
+    private AudioSource pickupAudio;
     private int nextDropRound;
     private float nextDropAt;
     private bool forceNextDrop;
@@ -37,6 +44,28 @@ public class DamageGlowcapDropper : MonoBehaviour
         rounds = GetComponent<RoundManager>();
         upgrades = GetComponent<SlingshotUpgrades>();
         nextDropRound = firstDropRound;
+
+        if (pickupClip != null)
+        {
+            pickupClip.LoadAudioData();
+            pickupAudio = gameObject.AddComponent<AudioSource>();
+            pickupAudio.playOnAwake = false;
+            pickupAudio.clip = pickupClip;
+        }
+    }
+
+    internal void PlayPickupSound(DamageGlowcap.PickupType type)
+    {
+        if (pickupAudio == null)
+            return;
+
+        // One voice survives the pickup's destruction and restarts on rapid collections.
+        pickupAudio.Stop();
+        pickupAudio.timeSamples = Mathf.Clamp(
+            Mathf.RoundToInt(pickupClipStart * pickupClip.frequency), 0, pickupClip.samples - 1);
+        pickupAudio.volume = pickupVolume;
+        pickupAudio.pitch = Mathf.Clamp(pickupPitch + ((int)type - 1.5f) * 0.02f, 0.5f, 2f);
+        pickupAudio.Play();
     }
 
     private void OnEnable()

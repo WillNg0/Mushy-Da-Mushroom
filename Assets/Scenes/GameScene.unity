@@ -83995,6 +83995,9 @@ PrefabInstance:
       addedObject: {fileID: 1919129088}
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 7665040287903530237}
+    - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1919129092}
     - targetCorrespondingSourceObject: {fileID: 7909735591367774508, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
       insertIndex: -1
@@ -87079,6 +87082,22 @@ CharacterController:
   m_CorrespondingSourceObject: {fileID: 7637935413554641979, guid: ef2582590207a7d49b1c9268de272dad, type: 3}
   m_PrefabInstance: {fileID: 1857636842}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7665040287903530237
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919129077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d65fa20393349ce9fb647a526b76e84, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFootsteps
+  walkClip: {fileID: 8300000, guid: 4984baa7ffce44d2aa83f354b186ade8, type: 3}
+  walkStepDistance: 2.5
+  runCadenceMultiplier: 1.15
+  runPitch: 1.1
 --- !u!1 &1924544532
 GameObject:
   m_ObjectHideFlags: 0

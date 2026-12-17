@@ -28,9 +28,15 @@ public sealed class SlingshotFire : MonoBehaviour
     [SerializeField, Min(1f)]
     private float fullChargeDamageMultiplier = 2f;
 
+    [Header("Shot Audio")]
+    [SerializeField] private AudioClip shotClip;
+    [SerializeField, Range(0f, 1f)] private float shotVolume = 0.04f;
+    [SerializeField, Range(0.5f, 2f)] private float shotPitch = 1f;
+
     private SlingshotBandDraw band;
 
     private PlayerLook playerLook;
+    private AudioSource shotAudio;
 
     private bool isCharging;
 
@@ -51,6 +57,13 @@ public sealed class SlingshotFire : MonoBehaviour
     {
         band = GetComponent<SlingshotBandDraw>();
         playerLook = GetComponent<PlayerLook>();
+
+        if (shotClip != null)
+        {
+            shotClip.LoadAudioData();
+            shotAudio = gameObject.AddComponent<AudioSource>();
+            shotAudio.playOnAwake = false;
+        }
     }
 
     public void UpdateShotInput(
@@ -153,6 +166,12 @@ public sealed class SlingshotFire : MonoBehaviour
             direction * launchSpeed,
             damageMultiplier
         );
+
+        if (shotAudio != null)
+        {
+            shotAudio.pitch = shotPitch;
+            shotAudio.PlayOneShot(shotClip, shotVolume);
+        }
 
         nextShotTime = Time.time + shotCooldown;
         queuedCharge = bufferedCharge;

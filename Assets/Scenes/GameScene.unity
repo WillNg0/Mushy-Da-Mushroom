@@ -87062,6 +87062,9 @@ MonoBehaviour:
   maxLaunchSpeed: 30
   maxChargeTime: 1.5
   fullChargeDamageMultiplier: 2
+  shotClip: {fileID: 8300000, guid: b75face374d37402ea3e884bf6c77566, type: 3}
+  shotVolume: 0.04
+  shotPitch: 1
 --- !u!114 &1919129096
 MonoBehaviour:
   m_ObjectHideFlags: 0

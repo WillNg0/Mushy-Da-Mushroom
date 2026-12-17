@@ -33,11 +33,10 @@ public sealed class SlingshotFire : MonoBehaviour
     private PlayerLook playerLook;
 
     private bool isCharging;
-    private bool shotQueued;
 
     private float chargeTime;
-    private float queuedLaunchSpeed;
-    private float queuedDamageMultiplier = 1f;
+    private float? queuedCharge;
+    private float? bufferedCharge;
     private float nextShotTime;
 
     public bool IsCharging => isCharging;
@@ -45,7 +44,8 @@ public sealed class SlingshotFire : MonoBehaviour
     public float ChargePercent =>
         Mathf.Clamp01(chargeTime / maxChargeTime);
 
-    public bool IsShotQueued => shotQueued;
+    public bool IsShotQueued => queuedCharge.HasValue;
+    internal float BandChargePercent => queuedCharge ?? ChargePercent;
 
     private void Awake()
     {
@@ -66,11 +66,8 @@ public sealed class SlingshotFire : MonoBehaviour
             return;
         }
 
-        // Begin charging when LMB is pressed.
-        if (firePressed &&
-            !isCharging &&
-            !shotQueued &&
-            Time.time >= nextShotTime)
+        // The next draw can begin while the previous seed is still being released.
+        if (!isCharging && !bufferedCharge.HasValue && (firePressed || fireHeld))
         {
             isCharging = true;
             chargeTime = 0f;
@@ -88,21 +85,19 @@ public sealed class SlingshotFire : MonoBehaviour
         // Release LMB to fire.
         if (isCharging && fireReleased)
         {
-            queuedDamageMultiplier = Mathf.Lerp(1f, fullChargeDamageMultiplier, ChargePercent);
-            queuedLaunchSpeed = Mathf.Lerp(
-                minLaunchSpeed,
-                maxLaunchSpeed,
-                ChargePercent
-            );
+            if (queuedCharge.HasValue)
+                bufferedCharge = ChargePercent;
+            else
+                queuedCharge = ChargePercent;
 
             isCharging = false;
-            shotQueued = true;
+            chargeTime = 0f;
         }
     }
 
     private void LateUpdate()
     {
-        if (!shotQueued)
+        if (!queuedCharge.HasValue || Time.time < nextShotTime)
         {
             return;
         }
@@ -134,6 +129,9 @@ public sealed class SlingshotFire : MonoBehaviour
             return;
         }
 
+        float charge = queuedCharge.Value;
+        float launchSpeed = Mathf.Lerp(minLaunchSpeed, maxLaunchSpeed, charge);
+        float damageMultiplier = Mathf.Lerp(1f, fullChargeDamageMultiplier, charge);
         Vector3 direction = AimDirection(
             view,
             origin
@@ -147,27 +145,26 @@ public sealed class SlingshotFire : MonoBehaviour
 
         DrawPredictedTrajectory(
             origin,
-            direction * queuedLaunchSpeed
+            direction * launchSpeed
         );
 
         seed.Launch(
             transform,
-            direction * queuedLaunchSpeed,
-            queuedDamageMultiplier
+            direction * launchSpeed,
+            damageMultiplier
         );
 
         nextShotTime = Time.time + shotCooldown;
-
-        CancelShot();
+        queuedCharge = bufferedCharge;
+        bufferedCharge = null;
     }
 
     public void CancelShot()
     {
         isCharging = false;
-        shotQueued = false;
         chargeTime = 0f;
-        queuedLaunchSpeed = 0f;
-        queuedDamageMultiplier = 1f;
+        queuedCharge = null;
+        bufferedCharge = null;
     }
 
     private Vector3 AimDirection(Camera view, Vector3 origin)

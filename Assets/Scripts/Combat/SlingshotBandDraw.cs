@@ -218,7 +218,7 @@ public sealed class SlingshotBandDraw : MonoBehaviour
                  (slingshotFire.IsCharging ||
                   slingshotFire.IsShotQueued))
         {
-            visualCharge = slingshotFire.ChargePercent;
+            visualCharge = slingshotFire.BandChargePercent;
         }
         else
         {

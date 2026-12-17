@@ -24,6 +24,8 @@ public class MeleeCombat : MonoBehaviour
     private const float KnockbackDuration = 0.22f;
     private const float TrailDuration = 0.6f;
     private const int TrailSegments = 32;
+    private const float AttackBlendDuration = 0.035f;
+    private const float ImpactLeadIn = 0.12f;
     private static readonly int TrailProgressId = Shader.PropertyToID("_TrailProgress");
 
     [SerializeField] private Animator animator;
@@ -37,6 +39,7 @@ public class MeleeCombat : MonoBehaviour
     [SerializeField, Min(1)] private int slashDamage = 20;
     [SerializeField, Min(1)] private int damageIncreasePerStep = 5;
     [SerializeField, Range(0.1f, 0.9f)] private float impactTime = 0.45f;
+    [SerializeField, Min(0.01f)] private float maxImpactDelay = 0.08f;
     [SerializeField, Min(0.1f)] private float hitHalfHeight = 0.8f;
     [SerializeField] private SwingProfile slash = new SwingProfile(2.25f, 160f, 1f);
     [SerializeField] private SwingProfile stab = new SwingProfile(2f, 135f, 0.7f);
@@ -45,6 +48,8 @@ public class MeleeCombat : MonoBehaviour
 
     private readonly HashSet<Health> hitEnemies = new HashSet<Health>();
     private PlayerLook playerLook;
+    private SlingshotUpgrades damageUpgrades;
+    private AnimationClip[] attackClips;
     private LineRenderer swingTrail;
     private Material swingTrailMaterial;
     private float trailTimeLeft;
@@ -80,10 +85,20 @@ public class MeleeCombat : MonoBehaviour
             slingshot.SetActive(false);
 
         if (animator != null)
+        {
             animator.SetBool("MeleeEquipped", false);
+            if (animator.runtimeAnimatorController != null)
+                attackClips = animator.runtimeAnimatorController.animationClips;
+        }
         if (characterController == null)
             characterController = GetComponent<CharacterController>();
         playerLook = GetComponent<PlayerLook>();
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        {
+            damageUpgrades = root.GetComponentInChildren<SlingshotUpgrades>();
+            if (damageUpgrades != null)
+                break;
+        }
     }
 
     private void Update()
@@ -115,8 +130,12 @@ public class MeleeCombat : MonoBehaviour
             EquipSlingshot();
         }
 
-        UpdateAttackAnimation();
         UpdateSwingTrail();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateAttackAnimation();
     }
 
     private void StartLunge()
@@ -158,11 +177,7 @@ public class MeleeCombat : MonoBehaviour
             slingshot.SetActive(true);
 
         if (animator != null)
-        {
             animator.SetBool("MeleeEquipped", false);
-            if (attackPlaying)
-                animator.ResetTrigger(activeAttackHash);
-        }
 
         comboStep = 0;
         queuedAttack = false;
@@ -172,14 +187,14 @@ public class MeleeCombat : MonoBehaviour
 
     private void TryAttack()
     {
-        if (Time.time < nextAttackTime)
-            return;
-
         if (attackPlaying)
         {
             queuedAttack = true;
             return;
         }
+
+        if (Time.time < nextAttackTime)
+            return;
 
         if (Time.time - lastAttackTime > comboResetTime)
         {
@@ -191,23 +206,11 @@ public class MeleeCombat : MonoBehaviour
         if (comboStep > 3)
             comboStep = 1;
 
-        lastAttackTime = Time.time;
-
         PlayCurrentAttack();
     }
 
     private void PlayCurrentAttack()
     {
-        attackPlaying = true;
-        attackStateEntered = false;
-        impactResolved = false;
-        activeDamage = slashDamage + (comboStep - 1) * damageIncreasePerStep;
-
-        nextAttackTime = Time.time + attackCooldown;
-        lastAttackTime = Time.time;
-
-        StartLunge();
-
         string attackState;
         switch (comboStep)
         {
@@ -226,8 +229,34 @@ public class MeleeCombat : MonoBehaviour
                 activeSwing = slash;
                 break;
         }
-        activeAttackHash = Animator.StringToHash(attackState);
-        animator.SetTrigger(activeAttackHash);
+        activeAttackHash = Animator.StringToHash(animator.GetLayerName(0) + "." + attackState);
+        if (!animator.HasState(0, activeAttackHash))
+            return;
+
+        attackPlaying = true;
+        attackStateEntered = false;
+        impactResolved = false;
+        activeDamage = slashDamage + (comboStep - 1) * damageIncreasePerStep;
+        lastAttackTime = Time.time;
+        nextAttackTime = lastAttackTime + attackCooldown;
+
+        StartLunge();
+        // Blend from locomotion into the part of the clip just before contact.
+        animator.CrossFadeInFixedTime(activeAttackHash, AttackBlendDuration, 0, GetAttackClipOffset(attackState));
+    }
+
+    private float GetAttackClipOffset(string attackState)
+    {
+        if (attackClips != null)
+        {
+            foreach (AnimationClip clip in attackClips)
+            {
+                if (clip.name == attackState)
+                    return clip.length * Mathf.Max(0f, impactTime - ImpactLeadIn);
+            }
+        }
+
+        return 0f;
     }
 
     public void AttackFinished()
@@ -257,13 +286,14 @@ public class MeleeCombat : MonoBehaviour
 
         AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
 
-        if (state.shortNameHash != activeAttackHash && animator.IsInTransition(0))
+        if (state.fullPathHash != activeAttackHash && animator.IsInTransition(0))
             state = animator.GetNextAnimatorStateInfo(0);
 
-        if (state.shortNameHash == activeAttackHash)
+        if (state.fullPathHash == activeAttackHash)
         {
             attackStateEntered = true;
-            if (!impactResolved && state.normalizedTime >= impactTime)
+            if (!impactResolved &&
+                (state.normalizedTime >= impactTime || Time.time - lastAttackTime >= maxImpactDelay))
             {
                 impactResolved = true;
                 ResolveSwing();
@@ -283,6 +313,7 @@ public class MeleeCombat : MonoBehaviour
         Vector3 forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         Vector3 halfExtents = new Vector3(activeSwing.reach, hitHalfHeight, activeSwing.reach);
         float knockback = activeSwing.knockback * knockbackMultiplier;
+        int damage = damageUpgrades != null ? damageUpgrades.ApplyDamageBoost(activeDamage) : activeDamage;
 
         hitEnemies.Clear();
         foreach (Collider collider in Physics.OverlapBox(origin, halfExtents, Quaternion.identity,
@@ -303,7 +334,7 @@ public class MeleeCombat : MonoBehaviour
                 continue;
 
             hitEnemies.Add(enemy);
-            DamageEnemy(enemy, bounds);
+            DamageEnemy(enemy, bounds, damage);
             if (enemy != null && !enemy.IsDead && knockback > 0f &&
                 enemy.TryGetComponent(out NavMeshAgent agent))
             {
@@ -336,7 +367,7 @@ public class MeleeCombat : MonoBehaviour
         return false;
     }
 
-    private void DamageEnemy(Health enemy, Bounds hitBounds)
+    private void DamageEnemy(Health enemy, Bounds hitBounds, int damage)
     {
         enemy.TryGetComponent(out EnemyHealthBar bar);
         Vector3 anchor = hitBounds.center + Vector3.up * (hitBounds.extents.y + 0.25f);
@@ -344,7 +375,7 @@ public class MeleeCombat : MonoBehaviour
             anchor = barAnchor;
 
         int priorHealth = enemy.CurrentHealth;
-        enemy.TakeDamage(activeDamage);
+        enemy.TakeDamage(damage);
         int damageDealt = priorHealth - enemy.CurrentHealth;
         if (damageDealt <= 0)
             return;
@@ -431,8 +462,6 @@ public class MeleeCombat : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
-        if (attackPlaying && animator != null)
-            animator.ResetTrigger(activeAttackHash);
         attackPlaying = false;
         queuedAttack = false;
         lungeTimer = 0f;

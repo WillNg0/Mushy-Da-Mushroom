@@ -35,6 +35,12 @@ public class MeleeCombat : MonoBehaviour
     [SerializeField] private float comboResetTime = 0.9f;
     [SerializeField] private float attackCooldown = 0.15f;
 
+    [Header("Swing Audio")]
+    [SerializeField] private AudioClip swingClip;
+    [SerializeField, Min(0f)] private float swingClipStart = 0.08f;
+    [SerializeField, Range(0.5f, 2f)] private float swingPitch = 1.12f;
+    [SerializeField, Range(0f, 1f)] private float swingVolume = 0.64f;
+
     [Header("Melee Damage")]
     [SerializeField, Min(1)] private int slashDamage = 20;
     [SerializeField, Min(1)] private int damageIncreasePerStep = 5;
@@ -48,6 +54,7 @@ public class MeleeCombat : MonoBehaviour
 
     private readonly HashSet<Health> hitEnemies = new HashSet<Health>();
     private PlayerLook playerLook;
+    private AudioSource swingAudio;
     private SlingshotUpgrades damageUpgrades;
     private AnimationClip[] attackClips;
     private LineRenderer swingTrail;
@@ -93,6 +100,15 @@ public class MeleeCombat : MonoBehaviour
         if (characterController == null)
             characterController = GetComponent<CharacterController>();
         playerLook = GetComponent<PlayerLook>();
+
+        if (swingClip != null)
+        {
+            swingClip.LoadAudioData();
+            swingAudio = gameObject.AddComponent<AudioSource>();
+            swingAudio.playOnAwake = false;
+            swingAudio.clip = swingClip;
+        }
+
         foreach (GameObject root in gameObject.scene.GetRootGameObjects())
         {
             damageUpgrades = root.GetComponentInChildren<SlingshotUpgrades>();
@@ -291,7 +307,20 @@ public class MeleeCombat : MonoBehaviour
 
         if (state.fullPathHash == activeAttackHash)
         {
-            attackStateEntered = true;
+            if (!attackStateEntered)
+            {
+                attackStateEntered = true;
+                if (swingAudio != null)
+                {
+                    swingAudio.pitch = swingPitch;
+                    swingAudio.volume = swingVolume;
+                    swingAudio.Stop();
+                    swingAudio.timeSamples = Mathf.Clamp(
+                        Mathf.RoundToInt(swingClipStart * swingClip.frequency), 0, swingClip.samples - 1);
+                    swingAudio.Play();
+                }
+            }
+
             if (!impactResolved &&
                 (state.normalizedTime >= impactTime || Time.time - lastAttackTime >= maxImpactDelay))
             {

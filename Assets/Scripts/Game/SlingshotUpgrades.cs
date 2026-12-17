@@ -118,6 +118,9 @@ public class SlingshotUpgrades : MonoBehaviour
     public int GetShotDamage(int baseDamage)
     {
         int shotDamage = Tier == 0 ? baseDamage : CurrentDamage;
-        return (int)Math.Min(int.MaxValue, Math.Round((double)shotDamage * ActiveBoostMultiplier));
+        return ApplyDamageBoost(shotDamage);
     }
+
+    internal int ApplyDamageBoost(int damage) =>
+        (int)Math.Min(int.MaxValue, Math.Round((double)damage * ActiveBoostMultiplier));
 }

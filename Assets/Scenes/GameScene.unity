@@ -40981,6 +40981,10 @@ MonoBehaviour:
   slingshot: {fileID: 587324121}
   comboResetTime: 0.9
   attackCooldown: 0.15
+  swingClip: {fileID: 8300000, guid: 5ad055926afe24a089215f92dd2e55cd, type: 3}
+  swingClipStart: 0.08
+  swingPitch: 1.12
+  swingVolume: 0.64
   slashDamage: 20
   damageIncreasePerStep: 5
   impactTime: 0.45

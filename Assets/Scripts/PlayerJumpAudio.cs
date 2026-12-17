@@ -9,6 +9,7 @@ public sealed class PlayerJumpAudio : MonoBehaviour
 
     [SerializeField] private AudioClip landClip;
     [SerializeField, Range(0f, 1f)] private float landVolume = 0.38f;
+    [SerializeField, Range(0f, 1f)] private float rollLandingVolume = 0.24f;
     [SerializeField, Range(0.5f, 2f)] private float landPitch = 1f;
     [SerializeField, Min(0f)] private float minimumFallDistance = 0.45f;
 
@@ -18,6 +19,7 @@ public sealed class PlayerJumpAudio : MonoBehaviour
     private bool hasTouchedGround;
     private bool wasGrounded;
     private bool jumped;
+    private bool rollLandingPending;
     private float airbornePeak;
 
     private void Awake()
@@ -34,11 +36,13 @@ public sealed class PlayerJumpAudio : MonoBehaviour
     {
         ResetTracking();
         movement.Jumped += OnJumped;
+        movement.RollEnded += OnRollEnded;
     }
 
     private void OnDisable()
     {
         movement.Jumped -= OnJumped;
+        movement.RollEnded -= OnRollEnded;
         airborneAudio.Stop();
     }
 
@@ -47,6 +51,8 @@ public sealed class PlayerJumpAudio : MonoBehaviour
         jumped = true;
         PlayCue(jumpClip, jumpVolume, jumpPitch);
     }
+
+    private void OnRollEnded() => rollLandingPending = true;
 
     private void LateUpdate()
     {
@@ -63,7 +69,13 @@ public sealed class PlayerJumpAudio : MonoBehaviour
         bool grounded = controller.isGrounded && movement.VerticalSpeed <= 0f;
         if (grounded)
         {
-            if (hasTouchedGround && !wasGrounded && (jumped || airbornePeak - height >= minimumFallDistance))
+            if (rollLandingPending)
+            {
+                rollLandingPending = false;
+                PlayCue(landClip, rollLandingVolume, landPitch);
+            }
+            else if (!movement.IsRolling && hasTouchedGround && !wasGrounded
+                && (jumped || airbornePeak - height >= minimumFallDistance))
                 PlayCue(landClip, landVolume, landPitch);
 
             hasTouchedGround = true;
@@ -83,6 +95,7 @@ public sealed class PlayerJumpAudio : MonoBehaviour
         hasTouchedGround = controller.isGrounded;
         wasGrounded = hasTouchedGround;
         jumped = false;
+        rollLandingPending = false;
         airbornePeak = transform.position.y;
     }
 

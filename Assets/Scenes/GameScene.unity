@@ -87119,6 +87119,7 @@ MonoBehaviour:
   jumpPitch: 1
   landClip: {fileID: 8300000, guid: 2127a510428f7425e84e2803dfaab7ba, type: 3}
   landVolume: 0.28
+  rollLandingVolume: 0.24
   landPitch: 1
   minimumFallDistance: 0.45
 --- !u!1 &1924544532

@@ -77,6 +77,7 @@ public class PlayerMovement : MonoBehaviour
     public float VerticalSpeed => playerVelocity.y;
 
     public event System.Action Jumped;
+    public event System.Action RollEnded;
 
     public float CurrentSpeedMultiplier
     {
@@ -179,6 +180,8 @@ public class PlayerMovement : MonoBehaviour
         lockedRollDirection = Vector3.zero;
         if (rollAnimator != null)
             rollAnimator.SetBool("isRolling", false);
+
+        RollEnded?.Invoke();
     }
 
     public void ProcessMove(Vector2 input)

@@ -28,7 +28,24 @@ public class EnemyAreaSpawner : MonoBehaviour
     [Min(0f)] public float spawnSpread = 1.5f;
 
     public int AliveCount => livingEnemies.Count;
-    public bool IsOpen => requiredGate == null || requiredGate.IsUnlocked;
+    public bool IsOpen
+    {
+        get
+        {
+            if (requiredGate == null || requiredGate.IsUnlocked) return true;
+            if (string.IsNullOrEmpty(requiredGate.unlockGroup) || areaGates == null) return false;
+
+            foreach (MapGate gate in areaGates)
+            {
+                if (gate != null && gate.gameObject.scene == gameObject.scene
+                    && gate.unlockGroup == requiredGate.unlockGroup && gate.IsUnlocked)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
     public bool IsConfigured { get; private set; }
 
     private class SpawnedEnemy
@@ -39,12 +56,14 @@ public class EnemyAreaSpawner : MonoBehaviour
 
     private PointsBank pointsBank;
     private RoundManager rounds;
+    private MapGate[] areaGates;
 
     private readonly List<SpawnedEnemy> livingEnemies = new List<SpawnedEnemy>();
     private readonly List<int> candidates = new List<int>();
 
     private void Awake()
     {
+        areaGates = FindObjectsByType<MapGate>();
         pointsBank = FindAnyObjectByType<PointsBank>();
         rounds = FindAnyObjectByType<RoundManager>();
         IsConfigured = player != null && enemyContainer != null && spawnPoints != null && spawnPoints.Length > 0

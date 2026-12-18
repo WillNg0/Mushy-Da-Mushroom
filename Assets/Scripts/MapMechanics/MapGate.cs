@@ -4,7 +4,7 @@ public class MapGate : MapInteractable
 {
     private const float MessageDuration = 2f;
 
-    // Gates with the same group open together, such as the three Rise entrances.
+    // Shared area membership lets spawners recognize any open entrance.
     public string unlockGroup;
     public string areaName;
     public GameObject barrier;
@@ -56,17 +56,6 @@ public class MapGate : MapInteractable
     }
 
     public void Unlock()
-    {
-        foreach (MapGate gate in FindObjectsByType<MapGate>())
-        {
-            if (gate.gameObject.scene == gameObject.scene && gate.unlockGroup == unlockGroup)
-            {
-                gate.OpenGate();
-            }
-        }
-    }
-
-    private void OpenGate()
     {
         IsUnlocked = true;
         messageEndsAt = 0f;

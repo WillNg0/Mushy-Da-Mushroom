@@ -202,7 +202,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 489385408376989410}
-  m_Text: 'RISE - ALL ENTRANCES
+  m_Text: 'RISE - RAMP ENTRANCE
 
     [E] UNLOCK - FREE'
   m_OffsetZ: 0
@@ -274,8 +274,9 @@ MonoBehaviour:
   - {fileID: 6007764799273970225}
   - {fileID: 4882249527376594484}
   unlockGroup: Rise
-  areaName: RISE - ALL ENTRANCES
+  areaName: RISE - RAMP ENTRANCE
   barrier: {fileID: 7192803122588940283}
+  cost: 0
 --- !u!1 &4039949316466328482
 GameObject:
   m_ObjectHideFlags: 0
@@ -366,7 +367,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4039949316466328482}
-  m_Text: 'RISE - ALL ENTRANCES
+  m_Text: 'RISE - RAMP ENTRANCE
 
     [E] UNLOCK - FREE'
   m_OffsetZ: 0

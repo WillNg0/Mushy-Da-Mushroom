@@ -8,10 +8,10 @@
 
 ## Current Target
 
-Our current goal is to create a playable fantasy level where Mushy da Mushroom can move through the environment, encounter mobs, and complete objectives to find the way home.
+Our current goal is a fantasy survival game where Mushy da Mushroom fights through increasingly difficult enemy waves. Players use melee attacks and a seed slingshot, collect glowcaps for temporary boosts or healing, and spend earned points on slingshot upgrades. The goal is to survive as many rounds as possible.
 
 ## Group Goals
 
-- Sophia Phung Mushroom character, character animation, movement integration, and SFX
-- William Ngo: Map environment, map interactions, lighting, mob logic and function, and mob spawning logic
-- Shayla Ngo: Level design, main menu, instructions menu, objectives, and scene transitions
+- Sophia Phung: Art direction, animation rigging, player movement, melee combat, slingshot ADS, map
+- William Ngo: Map, level design, enemies, score system, power ups
+- Shayla Ngo: UI, SFX, slingshot mechanics, debugging

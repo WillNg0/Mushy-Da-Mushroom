@@ -90,7 +90,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 81459516093164660}
-  m_Text: 'RISE - ALL ENTRANCES
+  m_Text: 'RISE - EAST ENTRANCE
 
     [E] UNLOCK - FREE'
   m_OffsetZ: 0
@@ -273,8 +273,9 @@ MonoBehaviour:
   - {fileID: 6101281584138937187}
   - {fileID: 1056422658281981367}
   unlockGroup: Rise
-  areaName: RISE - ALL ENTRANCES
+  areaName: RISE - EAST ENTRANCE
   barrier: {fileID: 5556500140524853001}
+  cost: 0
 --- !u!1 &2553906865304155528
 GameObject:
   m_ObjectHideFlags: 0
@@ -937,7 +938,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6196214094813285628}
-  m_Text: 'RISE - ALL ENTRANCES
+  m_Text: 'RISE - EAST ENTRANCE
 
     [E] UNLOCK - FREE'
   m_OffsetZ: 0
